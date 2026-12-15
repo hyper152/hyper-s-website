@@ -472,7 +472,7 @@
 
 <div class="model-badge">
 <i class="fas fa-microchip"></i>
-<span>qwen2.5-3b-hyper</span>
+<span>qwen2.5-7b-hyper</span>
 </div>
 </div><details class="chat-suggestions" open="">
 <summary>快捷提问 · 了解 hyper <span>展开选择问题</span></summary>
@@ -540,7 +540,7 @@
 </div>
 <script>
         // ==================== 配置 ====================
-        const MODEL_NAME = 'qwen2.5-3b-hyper';
+        const MODEL_NAME = 'qwen2.5-7b-hyper';
 
         let isGenerating = false;
         let conversationHistory = [];
@@ -671,7 +671,12 @@
                 });
 
                 if (!res.ok) {
-                    throw new Error(`HTTP error! status: ${res.status}`);
+                    let detail = `HTTP ${res.status}`;
+                    try {
+                        const body = await res.json();
+                        if (body && body.error) detail = body.error;
+                    } catch (_) { /* 非 JSON 错误页，保留状态码 */ }
+                    throw new Error(detail);
                 }
 
                 contentDiv.innerHTML = '';

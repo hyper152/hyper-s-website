@@ -1168,6 +1168,8 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             with open(ai_chat_path, 'rb') as f:
                 self.send_response(200)
                 self.send_header("Content-type", "text/html; charset=utf-8")
+                # 页面内嵌脚本（模型名等）改动频繁，避免浏览器拿旧副本。
+                self.send_header("Cache-Control", "no-cache, must-revalidate")
                 self.end_headers()
                 self.wfile.write(f.read())
         except FileNotFoundError:
@@ -1243,11 +1245,11 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
                     content_type = self.headers.get('Content-Type', 'application/x-www-form-urlencoded')
                     resp = client.post(self.path, data=data, headers=headers, content_type=content_type, environ_overrides=environ)
 
-            self.send_response(resp.status_code)
-            for k, v in resp.headers.items():
-                self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(resp.data)
+                # AI 问答是流式接口：必须在应用上下文内边收边转，不能等 resp.data。
+                if resp.is_streamed and resp.status_code == 200:
+                    self._stream_flask_response(resp)
+                else:
+                    self._write_flask_response(resp)
         except Exception as e:
             logger.error(f"Flask转发异常：{e}")
             self.send_response(500)
@@ -1266,6 +1268,53 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             </html>
             """
             self.wfile.write(error_html.encode('utf-8'))
+
+    # 逐跳首部不能原样转发，长度由本站重新决定。
+    _HOP_BY_HOP_HEADERS = frozenset((
+        'content-length', 'transfer-encoding', 'connection', 'keep-alive', 'te', 'trailer',
+    ))
+
+    def _start_flask_response(self, resp, streaming=False):
+        self.send_response(resp.status_code)
+        for key, value in resp.headers.items():
+            lowered = key.lower()
+            if lowered in self._HOP_BY_HOP_HEADERS:
+                continue
+            if streaming and lowered in ('cache-control', 'x-accel-buffering'):
+                continue
+            self.send_header(key, value)
+        if streaming:
+            # HTTP/1.0 下用连接关闭界定正文边界，避免任何一层缓冲住整段回答。
+            self.send_header('Cache-Control', 'no-cache, no-transform')
+            self.send_header('X-Accel-Buffering', 'no')
+            self.send_header('Connection', 'close')
+        self.end_headers()
+
+    def _write_flask_response(self, resp):
+        self._start_flask_response(resp)
+        if self.command != 'HEAD':
+            self.wfile.write(resp.data)
+
+    def _stream_flask_response(self, resp):
+        """把 Flask 的流式响应逐块写给客户端，保持 AI 回答的打字机效果。"""
+        self._start_flask_response(resp, streaming=True)
+        self.close_connection = True
+        try:
+            for chunk in resp.iter_encoded():
+                if not chunk:
+                    continue
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            logger.info('客户端断开连接，已停止推送 AI 回答')
+        except Exception as error:
+            # 响应头已发出，无法再返回 500，只能记录后结束本次流。
+            logger.exception('流式转发中断：%s', error)
+        finally:
+            try:
+                resp.close()
+            except Exception:
+                pass
 
     def list_directory(self, path):
         """目录列表美化"""

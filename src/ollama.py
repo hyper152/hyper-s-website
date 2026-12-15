@@ -106,7 +106,7 @@ def chat():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({'error': '无效请求'}), 400
-    model, messages, stream = data.get('model', 'qwen2.5:7b'), data.get('messages'), data.get('stream', True)
+    model, messages, stream = data.get('model', 'qwen2.5-7b-hyper'), data.get('messages'), data.get('stream', True)
     if (not isinstance(model, str) or not model.strip() or not isinstance(stream, bool)
             or not isinstance(messages, list) or not messages
             or any(not isinstance(message, dict) or message.get('role') not in ('system', 'user', 'assistant', 'tool')

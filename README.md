@@ -70,7 +70,16 @@ $env:OLLAMA_MODELS = "E:\PC\ollama\models"
 ollama serve
 ```
 
-Ollama 未启动时，留言板及其他功能仍可使用。
+首次部署或换机器时，先准备人设模型（页面里的 `MODEL_NAME` 必须与之一致）：
+
+```powershell
+ollama pull qwen2.5:7b-instruct
+ollama create qwen2.5-7b-hyper -f pages/talk/Modelfile-qwen2.5-7b
+```
+
+Ollama 未启动或模型缺失时，AI 问答返回 502，留言板及其他功能仍可使用。
+
+`/api/ollama/chat` 是流式接口：`main.py` 的 `_stream_flask_response()` 逐块转发，回答边生成边显示；其他 `/api/` 接口仍是整段返回。
 
 ## 数据与日志
 
