@@ -33,3 +33,9 @@ body[data-legacy-layout="profile"] > main { display: flex; flex: 1 0 auto; align
 .archive-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 24px; }.archive-links a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e8ede1; font-size: 13px; text-decoration: none; color: #43684b; overflow-wrap: anywhere; }
 .archive-links a span { flex-shrink: 0; }
 @media(max-width:700px) { .legacy-versions { padding: 20px; }.archive-section-head { display: block; }.archive-section-head p:last-child { margin-top: 12px; }.legacy-site-grid,.archive-links { grid-template-columns: 1fr; }.legacy-site-card { padding: 20px; } }
+
+#legacy-toolbar { background:#c2b4ff; border-bottom:3px solid #201939; padding:12px 10px !important }
+#legacy-toolbar a { background:#fff9e9; color:#201939 !important; border:2px solid #201939; box-shadow:2px 2px #201939; border-radius:0 }
+#legacy-toolbar a:nth-child(2) { background:#ffe074 }
+#legacy-toolbar a:hover { background:#ffae8c }
+#legacy-toolbar small { color:#382d57 }

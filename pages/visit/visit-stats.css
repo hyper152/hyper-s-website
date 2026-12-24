@@ -579,3 +579,16 @@ body.is-locked :is(.visit-toolbar, .stat-cards, .visit-panel:not(.visit-locked),
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.visit-shell { width:min(1180px,92%); margin:auto; overflow-wrap:anywhere }
+.visit-shell :is(.stat-card,.visit-panel,.visit-toolbar) { padding:clamp(16px,2.2vw,30px); box-sizing:border-box }
+.visit-shell :is(th,td) { padding:13px 16px; line-height:1.65 }
+.visit-shell .page-heading { padding:36px 0 24px }
+.visit-shell .page-heading h1 { margin:12px 0 }
+.visit-shell .panel-head { gap:14px; flex-wrap:wrap }
+
+.visit-shell .page-heading h1 { display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+.visit-shell #headingRecords { display:inline-block; font:600 14px/1.5 Consolas,"Microsoft YaHei",sans-serif; padding:5px 12px; letter-spacing:0 }
+.visit-shell .visit-panel { margin-bottom:24px }
+.visit-shell .stat-card strong { display:block; margin:10px 0; line-height:1.3 }
+@media(max-width:600px){.visit-shell .stat-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.visit-shell .stat-card strong{font-size:22px}}

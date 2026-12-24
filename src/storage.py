@@ -29,6 +29,9 @@ class Store:
                 CREATE UNIQUE INDEX IF NOT EXISTS users_unique_username
                     ON users(trim(username) COLLATE NOCASE)
                     WHERE username IS NOT NULL AND trim(username) != '';
+                CREATE TABLE IF NOT EXISTS dino_scores (
+                    email TEXT PRIMARY KEY, best INTEGER NOT NULL DEFAULT 0,
+                    run TEXT, started REAL);
                 CREATE TABLE IF NOT EXISTS sessions (
                     session_id TEXT PRIMARY KEY, email TEXT, expire_time REAL, record TEXT NOT NULL);
                 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expire_time);

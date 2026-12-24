@@ -370,6 +370,53 @@ def login_by_password():
         logger.error(f"密码登录异常：{e}")
         return jsonify({"code": 500, "msg": "服务器内部错误"})
 
+@app.route("/api/dino", methods=["GET", "POST"])
+def dino_ranking():
+    import secrets
+
+    writing = request.method == "POST"
+    token = request.cookies.get("session_id") or request.headers.get("Authorization", "").removeprefix("Session ")
+    user = get_current_user(token) if token else {}
+    email = user.get("email")
+    if writing and not email:
+        return jsonify(error="请先登录"), 401
+    with get_store().connection(write=writing) as db:
+        if writing:
+            data = request.get_json(silent=True)
+            if not isinstance(data, dict):
+                return jsonify(error="无效请求"), 400
+            if data.get("action") == "start":
+                token = secrets.token_urlsafe(20)
+                db.execute("""INSERT INTO dino_scores(email,run,started) VALUES(?,?,?)
+                    ON CONFLICT(email) DO UPDATE SET run=excluded.run, started=excluded.started""",
+                    (email, token, time.time()))
+                return jsonify(run=token)
+            score = data.get("score")
+            token = data.get("run")
+            if type(score) is not int or score <= 0 or not isinstance(token, str):
+                return jsonify(error="无效积分"), 400
+            row = db.execute("SELECT started FROM dino_scores WHERE email=? AND run=?",
+                             (email, token)).fetchone()
+            # Maximum speed is 490 pixels/s, with ten pixels per point.
+            if not row or score > 49 * min(time.time() - row[0] + 2, 86400):
+                return jsonify(error="本局无效"), 409
+            db.execute("UPDATE dino_scores SET best=max(best,?),run=NULL WHERE email=?",
+                       (score, email))
+        rows = db.execute("""SELECT u.username, d.best, d.email=?,
+                rank() OVER (ORDER BY d.best DESC) FROM dino_scores d
+                JOIN users u ON u.email=d.email WHERE d.best>0
+                ORDER BY d.best DESC,u.username""", (email,))
+        top, mine = [], None
+        for name, points, own, rank in rows:
+            entry = dict(name=name or "玩家", points=points, rank=rank)
+            top.append(entry)
+            if own:
+                mine = entry
+        response = jsonify(top=top, mine=mine, logged=bool(email))
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+
 @app.route("/api/check-login", methods=["POST", "GET"])
 def check_login():
     """检查登录状态"""

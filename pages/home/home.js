@@ -51,9 +51,6 @@ async function loadVisitCount() {
         }
         number.textContent = count.toLocaleString("zh-CN");
         unit.hidden = false;
-        const label = document.getElementById("visitCount");
-        label.textContent = ` · ${count.toLocaleString("zh-CN")} 次来访`;
-        label.hidden = false;
     } catch {
         number.textContent = "暂时不可用";
         retry.hidden = false;
@@ -65,12 +62,106 @@ document.getElementById("retryVisitCount").addEventListener("click", loadVisitCo
 loadVisitCount();
 initAccount();
 
-const backToTop = document.getElementById("backToTopBtn");
-function updateBackToTop() {
-    backToTop.hidden = window.scrollY < 300;
+
+const panel = document.querySelector(".window");
+const titleBar = panel.querySelector(".bar");
+const task = document.getElementById("task");
+const start = document.getElementById("start");
+const game = document.getElementById("game");
+const about = document.getElementById("about");
+const clock = document.querySelector("time");
+function updateClock() {
+    const now = new Date();
+    clock.textContent = now.toTimeString().slice(0, 5);
+    clock.title = now.toLocaleDateString("zh-CN");
+    setTimeout(updateClock, 60000 - now.getSeconds() * 1000);
 }
-window.addEventListener("scroll", updateBackToTop, { passive: true });
-updateBackToTop();
-backToTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+updateClock();
+let runner;
+function center() { panel.style.translate = ""; }
+function openApp(name) {
+    start.open = false;
+    if (name === "dino") {
+        game.scrollIntoView({block:"nearest"});
+        game.querySelector("canvas").focus({preventScroll:true});
+        runner.start();
+        return;
+    }
+    panel.hidden = false;
+    task.setAttribute("aria-pressed","true");
+    center();
+    panel.scrollIntoView({block:"nearest"});
+}
+function minimize() {
+
+    panel.hidden = true;
+    task.setAttribute("aria-pressed", "false");
+    task.focus({preventScroll:true});
+}
+document.addEventListener("click", event => {
+    if (!start.contains(event.target)) start.open = false;
+    const icon = event.target.closest("[data-app]");
+    if (!icon) return;
+    if (icon === task && !panel.hidden) minimize();
+    else openApp(icon.dataset.app);
+});
+document.getElementById("close").onclick = () => {
+    minimize();
+
+    task.dataset.app = "about";
+    task.textContent = "关于我.txt";
+    if (location.hash === "#dino") history.replaceState(null, "", location.pathname + location.search);
+};
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") start.open = false;
+});
+window.addEventListener("resize", center);
+titleBar.addEventListener("pointerdown", event => {
+    if (event.button || event.target.closest("button") || matchMedia("(max-width:900px)").matches) return;
+    const box = panel.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    titleBar.setPointerCapture(event.pointerId);
+    titleBar.onpointermove = move => {
+        const left = Math.max(0, Math.min(innerWidth - box.width - 10, move.clientX - x));
+        const top = Math.max(0, Math.min(document.querySelector("footer").offsetTop - box.height - 10, move.pageY - y));
+        panel.style.translate = (left - panel.offsetLeft) + "px " + (top - panel.offsetTop) + "px";
+    };
+    titleBar.onlostpointercapture = () => titleBar.onpointermove = null;
+});
+const board = document.querySelector("#board");
+async function ranking(payload) {
+    const session = Auth.getLocalSessionId();
+    const response = await fetch("/api/dino", {
+        method:payload ? "POST" : "GET", cache:"no-store",
+        headers:{"Content-Type":"application/json",Authorization:session ? "Session "+session : ""},
+        body:JSON.stringify(payload)
+    });
+    if (!response.ok) throw Error("积分榜暂不可用");
+    return response.json();
+}
+document.querySelector("#ranking").onclick = async () => {
+    runner.pause();
+    board.showModal();
+    const note = board.querySelector("p");
+    const list = board.querySelector("ol");
+    list.replaceChildren();
+    note.textContent = "读取中…";
+    try {
+        const data = await ranking();
+        for (const entry of data.top) {
+            const line = document.createElement("li");
+            const points = document.createElement("b");
+            points.textContent = entry.points + " 分";
+            line.append("#" + entry.rank + "　" + entry.name, points);
+            list.append(line);
+        }
+        note.textContent = (data.top.length ? "" : "暂无成绩。") + (data.mine ?
+            "我的排名 #" + data.mine.rank + " · " + data.mine.points + " 分" :
+            data.logged ? "完成一局即可上榜" : "登录后按个人最高分排名");
+    } catch { note.textContent = "积分榜暂不可用，请稍后重试"; }
+};
+window.addEventListener("DOMContentLoaded", () => {
+    runner = window.createRunner(game, document.querySelector(".apps img"), ranking);
+    if (location.hash === "#dino") openApp("dino");
 });

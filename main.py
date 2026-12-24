@@ -558,6 +558,14 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             return None
         normalized = self._safe_url_path(self.path)
         asset_location = Config.LEGACY_ASSET_PATHS.get(normalized)
+        # Preserve old article, stylesheet and bookmark URLs after media migration.
+        if normalized.startswith('/pages/') and normalized.lower().endswith(('.webp', '.png', '.svg', '.pdf')):
+            candidate = '/media' + normalized
+            if os.path.isfile(self.translate_path(quote(candidate))):
+                asset_location = quote(candidate)
+        if normalized in ('/media/pages/YY往事/EDG夺冠/赢下决赛图二.mov',
+                          '/media/pages/YY往事/EDG夺冠/赢下半决.mov'):
+            asset_location = quote(normalized[:-4] + '.mp4')
         if asset_location:
             query = urlparse(self.path).query
             if query:
@@ -908,7 +916,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
 </head>
 <body data-site-theme="garden" data-page-kind="directory">
 <nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
-<nav class="site-navigation" aria-label="全站导航"><a class="site-brand" href="/pages/home/"><img src="/pages/home/hyper.png" alt="" width="38" height="38"><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav>
+<nav class="site-navigation" aria-label="全站导航"><a class="site-brand" href="/pages/home/"><img src="/media/pages/home/hyper.png" alt="" width="38" height="38"><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav>
 
     <div class="container">
         <h1>📂 目录列表: {path}</h1>

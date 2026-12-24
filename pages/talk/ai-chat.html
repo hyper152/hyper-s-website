@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Faze的hyper本人 | AI 助手</title>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/pages/_shared/symbols.css?v=os1">
 <style>
         * {
             margin: 0;
@@ -461,18 +461,20 @@
             }
         }
     </style>
-<link href="/pages/_shared/site-theme.css?v=20260911-centered-navigation" rel="stylesheet"/>
+<link href="/pages/_shared/site-theme.css?v=os2" rel="stylesheet"/>
 <link href="/pages/talk/ai-chat.css?v=20260911-sidebar" rel="stylesheet"/>
-<meta content="#f6f7f2" name="theme-color"/>
+<meta content="#c2b4ff" name="theme-color"/>
 <script src="/pages/talk/chat-stream.js?v=20261012-1" defer></script>
 </head>
-<body data-page-kind="chat" data-site-theme="garden"><aside aria-label="聊天导航" class="chat-sidebar" id="chatSidebar"><nav aria-label="全站导航" class="site-navigation"><a class="site-brand" href="/pages/home/"><img alt="" height="38" src="/pages/home/hyper.png" width="38"/><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav><nav aria-label="页面快捷导航" class="page-controls"><a data-page-back="" href="/pages/home/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"></path></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"></path></svg><span>首页</span></a></nav><div class="chat-header">
+<body data-page-kind="chat" data-site-theme="garden">
+<nav aria-label="页面快捷导航" class="page-controls"><a data-page-back="" href="/pages/home/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"></path></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"></path></svg><span>首页</span></a></nav>
+<aside aria-label="聊天导航" class="chat-sidebar" id="chatSidebar"><nav aria-label="全站导航" class="site-navigation"><a class="site-brand" href="/pages/home/"><img alt="" height="38" src="/media/pages/home/hyper.png" width="38"/><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav><div class="chat-header">
 <i class="fas fa-cloud-upload-alt"></i>
 <h2>Faze的hyper本人</h2>
 
 <div class="model-badge">
 <i class="fas fa-microchip"></i>
-<span>qwen2.5-7b-hyper</span>
+<span>hyper-soul:latest</span>
 </div>
 </div><details class="chat-suggestions" open="">
 <summary>快捷提问 · 了解 hyper <span>展开选择问题</span></summary>
@@ -505,7 +507,7 @@
 </div>
 </details><div class="footer-links">
 <a class="footer-link" href="/pages/projects/" target="_blank">
-<i class="fas fa-code-branch"></i> 开发日志
+<i class="fas fa-code-branch"></i> 项目与竞赛
             </a>
 <a class="footer-link" href="/pages/games/mc/" target="_blank">
 <i class="fas fa-cube"></i> MC育英重建
@@ -540,7 +542,7 @@
 </div>
 <script>
         // ==================== 配置 ====================
-        const MODEL_NAME = 'qwen2.5-7b-hyper';
+        let MODEL_NAME = 'hyper-soul:latest';
 
         let isGenerating = false;
         let conversationHistory = [];
@@ -555,8 +557,10 @@
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
 
-            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-            html = html.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+            html = html.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            const links = /\[([^\]\n]+)\]\(((?:https?:\/\/|\/(?!\/))[^\s)]+)\)|(https?:\/\/[^\s<>]+)/gi;
+            html = html.replace(links, (_, label, href, url) =>
+                '<a href="' + (href || url) + '" target="_blank" rel="noopener noreferrer">' + (label || url) + '</a>');
             html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
             html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>');
             html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -589,24 +593,15 @@
 
         async function checkModelAvailability() {
             try {
-                const res = await fetch('/api/ollama/models');
+                const res = await fetch('/api/ollama/models', {cache:'no-store', signal:AbortSignal.timeout(8000)});
                 const data = await res.json();
 
-                if (data.models && data.models.length > 0) {
-                    const hasModel = data.models.some(m =>
-                        m.name === MODEL_NAME || m.name.includes(MODEL_NAME) || m.name.includes('hyper')
-                    );
-
-                    if (hasModel) {
-                        console.log(`✅ 模型可用`);
-                        return true;
-                    } else {
-                        console.warn(`⚠️ 模型未找到，可用:`, data.models.map(m => m.name));
-                        addSystemMessage(`⚠️ 模型 qwen2.5-3b-hyper 未找到，将尝试使用默认模型`, 0);
-                        return true; // 继续尝试，让后端决定
-                    }
-                }
-                return true;
+                if (!res.ok || !Array.isArray(data.models)) throw Error("服务不可用");
+                const names = data.models.map(m => m.name);
+                const selected = names.find(n => n === MODEL_NAME);
+                if (selected) MODEL_NAME = selected;
+                document.querySelector(".model-badge span").textContent = selected || "未找到 Hyper 模型";
+                return !!selected;
             } catch (err) {
                 console.error('连接 Ollama 失败:', err);
                 addSystemMessage('❌ 无法连接到 Ollama 服务', 0);
@@ -658,6 +653,7 @@
 
             let fullContent = '';
             try {
+                await modelReady;
                 const res = await fetch('/api/ollama/chat', {
                     method: 'POST',
                     credentials: 'include',
@@ -665,7 +661,7 @@
                     body: JSON.stringify({
                         conversation_id: conversationId,
                         model: MODEL_NAME,
-                        messages: conversationHistory,
+                        messages: conversationHistory.slice(-13),
                         stream: true
                     })
                 });
@@ -693,14 +689,15 @@
                 if (!completed) throw new Error('回答生成中断，已保留收到的内容');
 
                 if (!fullContent) {
+                    conversationHistory.pop();
                     contentDiv.innerHTML = '（模型没有返回内容）';
                 } else {
                     conversationHistory.push({ role: 'assistant', content: fullContent });
                 }
             } catch (err) {
                 console.error('发送失败:', err);
+                conversationHistory.pop();
                 if (fullContent) {
-                    conversationHistory.push({ role: 'assistant', content: fullContent });
                     const errorNote = document.createElement('p');
                     errorNote.textContent = `❌ ${err.message}`;
                     contentDiv.appendChild(errorNote);
@@ -719,7 +716,7 @@
         document.getElementById('sendBtn').addEventListener('click', () => sendMessage());
 
         document.getElementById('messageInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (!e.isComposing && e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 sendMessage();
             }
@@ -733,15 +730,12 @@
         document.querySelectorAll('.quick-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const question = btn.dataset.question;
-                document.getElementById('messageInput').value = question;
+                if (isGenerating) return;
                 sendMessage(question);
             });
         });
 
-        (async function init() {
-            await checkModelAvailability();
-            console.log('✅ AI 助手已就绪');
-        })();
+        const modelReady = checkModelAvailability();
     </script>
 <script defer="" src="/pages/_shared/page-navigation.js?v=20260911-1"></script>
 <script>const sidebarToggle = document.getElementById('sidebarToggle');

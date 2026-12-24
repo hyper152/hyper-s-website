@@ -14,7 +14,8 @@ from src.auth import check_login_status, get_current_user
 from src.storage import get_store
 
 logger = logging.getLogger('ollama')
-OLLAMA_URL = 'http://localhost:11434'
+OLLAMA_URL = 'http://127.0.0.1:11434'
+DEFAULT_MODEL = 'hyper-soul:latest'
 ollama_bp = Blueprint('ollama', __name__, url_prefix='/api/ollama')
 
 
@@ -106,18 +107,23 @@ def chat():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({'error': '无效请求'}), 400
-    model, messages, stream = data.get('model', 'qwen2.5-7b-hyper'), data.get('messages'), data.get('stream', True)
+    model, messages, stream = data.get('model', DEFAULT_MODEL), data.get('messages'), data.get('stream', True)
     if (not isinstance(model, str) or not model.strip() or not isinstance(stream, bool)
             or not isinstance(messages, list) or not messages
             or any(not isinstance(message, dict) or message.get('role') not in ('system', 'user', 'assistant', 'tool')
                    or not isinstance(message.get('content'), str) for message in messages)
             or not any(message['role'] == 'user' for message in messages)):
         return jsonify({'error': '模型或对话内容格式无效'}), 400
+    # Cached clients may still request the retired local model.
+    if model.split(':')[0] in ('qwen2.5-7b-hyper', 'qwen2.5-3b-hyper', 'hyper-soul'):
+        model = DEFAULT_MODEL
     conversation_id = data.get('conversation_id')
     if not isinstance(conversation_id, str) or not conversation_id or len(conversation_id) > 100:
         conversation_id = str(uuid.uuid4())
     record = ChatRecord(model, messages, conversation_id)
-    payload = {'model': model, 'messages': messages, 'stream': stream}
+    # Let Ollama apply the model's own SYSTEM. Never accept a client override.
+    context = [m for m in messages if m['role'] in ('user', 'assistant')]
+    payload = {'model': model, 'messages': context, 'stream': stream}
     upstream = None
     try:
         upstream = requests.post(f'{OLLAMA_URL}/api/chat', json=payload, stream=stream, timeout=120)
@@ -126,6 +132,9 @@ def chat():
         if upstream is not None:
             upstream.close()
         record.finish(error=str(error) or type(error).__name__)
+        if upstream is not None and upstream.status_code == 404:
+            logger.warning('Ollama 模型不存在 %r', model)
+            return jsonify({'error': '未找到聊天模型，请刷新页面重新选择模型'}), 404
         logger.exception('模型请求失败')
         return jsonify({'error': '无法连接模型服务，请稍后重试'}), 502
 

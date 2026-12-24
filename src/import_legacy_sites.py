@@ -224,7 +224,8 @@ def import_sites(source_dir, project):
                        'records': len(site['messages']),
                        'messages': sum(bool(row[1] and str(row[1]).strip()) for row in site['messages'])})
     result = {'versions': report, 'missing_references': sorted(missing)}
-    (project / BASE.lstrip('/') / 'import-manifest.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    (project / 'data').mkdir(exist_ok=True)
+    (project / 'data' / 'import-manifest.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     return result
 
 

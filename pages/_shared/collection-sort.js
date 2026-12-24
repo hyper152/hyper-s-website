@@ -5,8 +5,8 @@
             card.matches(".video-card, .travel-card"),
         );
         cards.sort((first, second) => {
-            const firstDate = first.dataset.startDate || "";
-            const secondDate = second.dataset.startDate || "";
+            const firstDate = first.dataset.endDate || "";
+            const secondDate = second.dataset.endDate || "";
             return secondDate.localeCompare(firstDate);
         });
         cards.forEach((card) => collection.appendChild(card));

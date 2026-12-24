@@ -9,14 +9,15 @@
             name="description"
         />
         <title>旅行档案 · hyper</title>
-        <link href="/pages/_shared/category.css?v=20261023" rel="stylesheet" />
-        <link href="/pages/_shared/site-theme.css?v=20261023" rel="stylesheet" />
-        <link href="/pages/travel/archive.css?v=20261023" rel="stylesheet" />
-        <script defer="" src="/pages/travel/archive.js?v=20261023-start-dates"></script>
+        <link href="/pages/_shared/category.css?v=os1" rel="stylesheet" />
+        <link href="/pages/_shared/site-theme.css?v=os2" rel="stylesheet" />
+        <link href="/pages/travel/archive.css?v=atlas6" rel="stylesheet" />
+        <script defer="" src="/pages/travel/archive.js?v=3-20261023-start-dates"></script>
         <script defer="" src="/pages/_shared/page-navigation.js?v=20260911-1"></script>
-        <meta content="#f5f4ef" name="theme-color" />
+        <meta content="#c2b4ff" name="theme-color" />
     </head>
     <body class="travel-archive" data-page-kind="page" data-site-theme="garden">
+        <nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back>← 返回上一页</a><a href="/pages/home/">⌂ 首页</a></nav>
         <main class="travel-container">
             <nav class="travel-navigation">
                 <a href="/pages/home/">hyper<span> / 旅行档案</span></a
@@ -35,29 +36,20 @@
                 </div>
             </header>
             <nav aria-label="内容分类" class="travel-site-tabs">
-                <a href="/pages/projects/">开发日志</a
+                <a href="/pages/projects/">项目与竞赛</a
                 ><a aria-current="page" href="/pages/travel/">旅行记录</a
                 ><a href="/pages/study/">学习笔记</a><a href="/pages/diy/">装机记录</a
                 ><a href="/pages/games/">游戏栏</a><a href="/pages/YY往事/">YY 往事</a>
             </nav>
-            <a class="travel-feature" href="/pages/travel/2026.10-四川/"
-                ><div class="travel-feature-image">
-                    <img
-                        alt="黄龙彩池与秋色"
-                        fetchpriority="high"
-                        height="1013"
-                        src="/media/pages/travel/2026.10-四川/IMG_20261002_120226.webp"
-                        width="1800"
-                    />
+            <section class="atlas">
+                <div class="world"><canvas width="660" height="660" aria-label="旅行地球仪，拖动旋转或通过地点按钮选择游记"></canvas>
+                    <div class="map-tools"><button aria-label="缩小" type="button">−</button><button type="button" title="重置视图">全球</button><button aria-label="放大" type="button">＋</button></div><a class="map-source" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">地图数据 · Natural Earth ↗</a>
                 </div>
-                <div class="travel-feature-copy">
-                    <span class="travel-kicker">LATEST JOURNEY / 01</span>
-                    <div class="travel-feature-place">四川<span>↗</span></div>
-                    <h2>从成都出发，<br />走进彩色的秋天。</h2>
-                    <p>成都 → 松潘 → 黄龙 → 九寨沟</p>
-                    <div><time>2026.9.30 — 10.4</time><span>20 张照片</span></div>
-                </div></a
-            >
+                <div><small>HYPER OS　/　TRAVEL MAP</small><h2>旅行足迹</h2>
+                <p>拖动旋转，滚轮缩放。数字代表地点数，点击放大。</p>
+                <div class="places"></div><div class="trips" aria-live="polite"></div></div>
+            </section>
+            <script defer src="/pages/travel/globe.js?v=6"></script>
             <section aria-labelledby="collection-title" class="travel-collection">
                 <div class="travel-collection-heading">
                     <div>
@@ -102,22 +94,22 @@
                     </div>
                 </div>
                 <p aria-live="polite" class="travel-result" id="travel-result" role="status">
-                    22 段旅程，按开始时间降序
+                    22 段旅程，按结束时间降序
                 </p>
                 <div class="travel-grid">
                     <a
                         class="travel-card"
                         data-category="山野"
                         data-search="四川 · 从成都出发，走进彩色的秋天 成都的夜色，松潘的城门，黄龙层层叠叠的彩池，还有九寨沟的瀑布与湖水。五天的路，从城市延伸到山间。 四川 · 20 张照片 2026.9.30 — 10.4"
-                        data-start-date="2026-09-30"
-                        data-year="2026"
+                        data-end-date="2026-10-04" data-start-date="2026-09-30"
+                        data-year="2026" data-place="四川"
                         href="/pages/travel/2026.10-四川/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="四川 · 从成都出发，走进彩色的秋天"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.10-四川/IMG_20261002_120226.webp"
+                                src="/media/pages/travel/thumbs/3c6a1bc62e.webp"
                             /><span>山野</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -135,15 +127,15 @@
                         class="travel-card"
                         data-category="看球"
                         data-search="英国 · 城市、球场与夏日记忆 伦敦地标、剑桥学院、温莎城堡，还有热刺与纽卡斯尔的比赛现场。 · 🇬🇧 英国 2026.8.21 — 9.1"
-                        data-start-date="2026-08-21"
-                        data-year="2026"
+                        data-end-date="2026-09-01" data-start-date="2026-08-21"
+                        data-year="2026" data-place="英国"
                         href="/pages/travel/2026.8-英国/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="英国 · 城市、球场与夏日记忆"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.8-英国/塔桥.webp"
+                                src="/media/pages/travel/thumbs/1b84fe5d88.webp"
                             /><span>看球</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -159,15 +151,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="广州 · 校园、广州塔与一场雨 从校园牌坊走到广州塔下，遇见阴云和雨，也留下同行朋友的笑脸。 · 广州 2026.8.20"
-                        data-start-date="2026-08-20"
-                        data-year="2026"
+                        data-end-date="2026-08-20" data-start-date="2026-08-20"
+                        data-year="2026" data-place="广州"
                         href="/pages/travel/2026.8-广州/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="广州 · 校园、广州塔与一场雨"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.8-广州/IMG_20260820_161456.webp"
+                                src="/media/pages/travel/thumbs/e59f53ce97.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -183,15 +175,15 @@
                         class="travel-card"
                         data-category="山野"
                         data-search="黄山 · 穿过云雾，走上山脊 坐火车抵达黄山，再乘缆车进入山间。石阶、松树、云雾和山顶合照，串起这趟夏日登山。 · 黄山 2026.8.12 — 8.14"
-                        data-start-date="2026-08-12"
-                        data-year="2026"
+                        data-end-date="2026-08-14" data-start-date="2026-08-12"
+                        data-year="2026" data-place="黄山"
                         href="/pages/travel/2026.8-黄山/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="黄山 · 穿过云雾，走上山脊"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.8-黄山/IMG_20260813_100632.webp"
+                                src="/media/pages/travel/thumbs/ee9219b607.webp"
                             /><span>山野</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -209,15 +201,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="北京 · 从前门夜色到天坛晴空 亮灯的街道、夜里的天安门、蓝天下的祈年殿。把北京两天的片段，按时间收进相册。 · 北京 2026.8.4 — 8.5"
-                        data-start-date="2026-08-04"
-                        data-year="2026"
+                        data-end-date="2026-08-05" data-start-date="2026-08-04"
+                        data-year="2026" data-place="北京"
                         href="/pages/travel/2026.8-北京/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="北京 · 从前门夜色到天坛晴空"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.8-北京/IMG_20260805_143918.webp"
+                                src="/media/pages/travel/thumbs/cb9675dfdd.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -235,15 +227,15 @@
                         class="travel-card"
                         data-category="看球"
                         data-search="杭州 · 一起熬夜看世界杯 从杭州东站到凌晨的屏幕前，看球、聚餐，也留下朋友相聚的日常。 · 杭州 2026.7.19 — 7.22"
-                        data-start-date="2026-07-19"
-                        data-year="2026"
+                        data-end-date="2026-07-22" data-start-date="2026-07-19"
+                        data-year="2026" data-place="杭州"
                         href="/pages/travel/2026.7-杭州看世界杯/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="杭州 · 一起熬夜看世界杯"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.7-杭州看世界杯/IMG_20260720_003411.webp"
+                                src="/media/pages/travel/thumbs/aa4a6319e1.webp"
                             /><span>看球</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -259,15 +251,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="无锡 · 河畔夜色与湖上风 一起打游戏，沿着亮灯的河岸散步，再去湖上吹吹风。三天的无锡，风景和朋友都在照片里。 · 无锡 2026.7.17 — 7.19"
-                        data-start-date="2026-07-17"
-                        data-year="2026"
+                        data-end-date="2026-07-19" data-start-date="2026-07-17"
+                        data-year="2026" data-place="无锡"
                         href="/pages/travel/2026.7-无锡/index.html"
                         ><div class="travel-card-cover">
                             <img
                                 alt="无锡 · 河畔夜色与湖上风"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.7-无锡/IMG_20260718_192704.webp"
+                                src="/media/pages/travel/thumbs/ec92c3a34b.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -285,15 +277,15 @@
                         class="travel-card"
                         data-category="山野"
                         data-search="武隆 · 第一次绿皮火车之旅 仙女山看云雾缭绕，天生三桥惊叹喀斯特地貌，大拇指打卡留念。 · 🚂 绿皮火车 2026.05.15-16"
-                        data-start-date="2026-05-15"
-                        data-year="2026"
+                        data-end-date="2026-05-16" data-start-date="2026-05-15"
+                        data-year="2026" data-place="武隆"
                         href="/pages/travel/2026.5-重庆武隆/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="武隆 · 第一次绿皮火车之旅"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.5-重庆武隆/IMG_20260515_165114-重庆北站.webp"
+                                src="/media/pages/travel/thumbs/4cf41669d1.webp"
                             /><span>山野</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -309,15 +301,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="重庆 · 五一山城漫游记 串串火锅、山顶烤肉、九宫格老火锅，山城巴适得板！ · 🌶 火锅 2026.05.01-03"
-                        data-start-date="2026-05-01"
-                        data-year="2026"
+                        data-end-date="2026-05-03" data-start-date="2026-05-01"
+                        data-year="2026" data-place="重庆"
                         href="/pages/travel/2026.5-重庆/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="重庆 · 五一山城漫游记"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.5-重庆/IMG_20260501_195129-重庆北站.webp"
+                                src="/media/pages/travel/thumbs/15394dc3ef.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -331,23 +323,42 @@
                         </div></a
                     ><a
                         class="travel-card"
+                        data-category="校园"
+                        data-search="重庆大学 重大 CQU 校园 银杏 湖边 2025.09 2026.05"
+                        data-end-date="2026-05" data-start-date="2025-09-14"
+                        data-year="2026" data-place="重庆大学"
+                        href="/pages/travel/cqu/"
+                        ><div class="travel-card-cover">
+                            <img alt="重庆大学的银杏树与自行车" loading="lazy" src="/media/pages/travel/thumbs/3c65c59846.webp" />
+                            <span>校园</span><span aria-hidden="true" class="travel-card-arrow">↗</span>
+                        </div>
+                        <div class="travel-card-body">
+                            <div class="travel-card-topline">
+                                <time datetime="2025-09-14">2025.9 — 2026.5</time><span>10</span>
+                            </div>
+                            <h2>重庆大学 · 从九月的校旗到五月的湖边</h2>
+                            <p>下过雨的路、窗边的空座位，还有银杏树下的自行车。</p>
+                            <div class="travel-card-meta">重庆 · 12 张照片</div>
+                        </div></a
+                    ><a
+                        class="travel-card"
                         data-category="城市"
                         data-search="温州 · 返乡的几天，熟悉的相聚 和朋友碰面、吃一顿饭，走上山间的石阶，再从树丛间看熟悉的城市。假期的尾声，留给温州。 温州 · 16 张照片 2026.2.26 — 2.28"
-                        data-start-date="2026-02-26"
-                        data-year="2026"
+                        data-end-date="2026-02-28" data-start-date="2026-02-26"
+                        data-year="2026" data-place="温州"
                         href="/pages/travel/2026.2-温州/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="温州 · 返乡的几天，熟悉的相聚"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.2-温州/IMG_20260227_170233.webp"
+                                src="/media/pages/travel/thumbs/7c28a0b806.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
                         <div class="travel-card-body">
                             <div class="travel-card-topline">
-                                <time datetime="2026-02-26">2026.2.26 — 2.28</time><span>10</span>
+                                <time datetime="2026-02-26">2026.2.26 — 2.28</time><span>11</span>
                             </div>
                             <h2>温州 · 返乡的几天，熟悉的相聚</h2>
                             <p>
@@ -359,21 +370,21 @@
                         class="travel-card"
                         data-category="山野"
                         data-search="百丈漈 · 再听一次，瀑布的回声 新春再到百丈漈，沿着山道走近瀑布。阳光照着崖壁，水声从山谷一路传过来。 百丈漈 · 11 张照片 2026.2.21"
-                        data-start-date="2026-02-21"
-                        data-year="2026"
+                        data-end-date="2026-02-21" data-start-date="2026-02-21"
+                        data-year="2026" data-place="百丈漈"
                         href="/pages/travel/2026.2-百丈漈/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="百丈漈 · 再听一次，瀑布的回声"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.2-百丈漈/IMG_20260221_144727.webp"
+                                src="/media/pages/travel/thumbs/3e9d79c7fe.webp"
                             /><span>山野</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
                         <div class="travel-card-body">
                             <div class="travel-card-topline">
-                                <time datetime="2026-02-21">2026.2.21</time><span>11</span>
+                                <time datetime="2026-02-21">2026.2.21</time><span>12</span>
                             </div>
                             <h2>百丈漈 · 再听一次，瀑布的回声</h2>
                             <p>
@@ -385,21 +396,21 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="贵阳半日漫游 · 从北站到双子塔 黔灵山看猴，民生路吃丝娃娃，夜探甲秀楼白宫双子塔。 · 🐒 黔灵山 2026.02.02"
-                        data-start-date="2026-02-02"
-                        data-year="2026"
+                        data-end-date="2026-02-02" data-start-date="2026-02-02"
+                        data-year="2026" data-place="贵阳"
                         href="/pages/travel/2026.2-贵阳/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="贵阳半日漫游 · 从北站到双子塔"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2026.2-贵阳/贵阳北站-1.webp"
+                                src="/media/pages/travel/thumbs/3dcf967c7d.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
                         <div class="travel-card-body">
                             <div class="travel-card-topline">
-                                <time datetime="2026-02-02">2026.02.02</time><span>12</span>
+                                <time datetime="2026-02-02">2026.02.02</time><span>13</span>
                             </div>
                             <h2>贵阳半日漫游 · 从北站到双子塔</h2>
                             <p>黔灵山看猴，民生路吃丝娃娃，夜探甲秀楼白宫双子塔。</p>
@@ -407,66 +418,23 @@
                         </div></a
                     ><a
                         class="travel-card"
-                        data-category="校园"
-                        data-search="重庆大学 重大 CQU 校园 银杏 湖边 2025.09 2026.05"
-                        data-start-date="2025-09-14"
-                        data-year="2025"
-                        href="/pages/travel/cqu/"
-                        ><div class="travel-card-cover">
-                            <img alt="重庆大学的银杏树与自行车" loading="lazy" src="/pages/travel/cqu/20251113_155357.webp" />
-                            <span>校园</span><span aria-hidden="true" class="travel-card-arrow">↗</span>
-                        </div>
-                        <div class="travel-card-body">
-                            <div class="travel-card-topline">
-                                <time datetime="2025-09-14">2025.9 — 2026.5</time><span>13</span>
-                            </div>
-                            <h2>重庆大学 · 从九月的校旗到五月的湖边</h2>
-                            <p>下过雨的路、窗边的空座位，还有银杏树下的自行车。</p>
-                            <div class="travel-card-meta">重庆 · 12 张照片</div>
-                        </div></a
-                    ><a
-                        class="travel-card"
-                        data-category="山野"
-                        data-search="雁荡山 · 奇峰异石间的行走 奇峰怪石、飞泉瀑布，一步一景，流连忘返。 · ⛰ 灵峰 2025.08.17"
-                        data-start-date="2025-08-17"
-                        data-year="2025"
-                        href="/pages/travel/2025.8-雁荡山/"
-                        ><div class="travel-card-cover">
-                            <img
-                                alt="雁荡山 · 奇峰异石间的行走"
-                                decoding="async"
-                                loading="lazy"
-                                src="/media/pages/travel/2025.8-雁荡山/动车上的天下足球.webp"
-                            /><span>山野</span
-                            ><span aria-hidden="true" class="travel-card-arrow">↗</span>
-                        </div>
-                        <div class="travel-card-body">
-                            <div class="travel-card-topline">
-                                <time datetime="2025-08-17">2025.08.17</time><span>14</span>
-                            </div>
-                            <h2>雁荡山 · 奇峰异石间的行走</h2>
-                            <p>奇峰怪石、飞泉瀑布，一步一景，流连忘返。</p>
-                            <div class="travel-card-meta">· ⛰ 灵峰</div>
-                        </div></a
-                    ><a
-                        class="travel-card"
                         data-category="城市"
                         data-search="温州 · 把盛夏留给朋友 相聚、打球、吃饭，沿着树荫和街道闲逛。从七月到八月，用几次碰面拼成温州的夏天。 温州 · 16 张照片 2025.7.26 — 8.25"
-                        data-start-date="2025-07-26"
-                        data-year="2025"
+                        data-end-date="2025-08-25" data-start-date="2025-07-26"
+                        data-year="2025" data-place="温州"
                         href="/pages/travel/2025.7-温州/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="温州 · 把盛夏留给朋友"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.7-温州/IMG_20250825_141555.webp"
+                                src="/media/pages/travel/thumbs/af0b8438c6.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
                         <div class="travel-card-body">
                             <div class="travel-card-topline">
-                                <time datetime="2025-07-26">2025.7.26 — 8.25</time><span>15</span>
+                                <time datetime="2025-07-26">2025.7.26 — 8.25</time><span>14</span>
                             </div>
                             <h2>温州 · 把盛夏留给朋友</h2>
                             <p>
@@ -477,16 +445,40 @@
                     ><a
                         class="travel-card"
                         data-category="山野"
+                        data-search="雁荡山 · 奇峰异石间的行走 奇峰怪石、飞泉瀑布，一步一景，流连忘返。 · ⛰ 灵峰 2025.08.17"
+                        data-end-date="2025-08-17" data-start-date="2025-08-17"
+                        data-year="2025" data-place="雁荡山"
+                        href="/pages/travel/2025.8-雁荡山/"
+                        ><div class="travel-card-cover">
+                            <img
+                                alt="雁荡山 · 奇峰异石间的行走"
+                                decoding="async"
+                                loading="lazy"
+                                src="/media/pages/travel/thumbs/a2d3e22d53.webp"
+                            /><span>山野</span
+                            ><span aria-hidden="true" class="travel-card-arrow">↗</span>
+                        </div>
+                        <div class="travel-card-body">
+                            <div class="travel-card-topline">
+                                <time datetime="2025-08-17">2025.08.17</time><span>15</span>
+                            </div>
+                            <h2>雁荡山 · 奇峰异石间的行走</h2>
+                            <p>奇峰怪石、飞泉瀑布，一步一景，流连忘返。</p>
+                            <div class="travel-card-meta">· ⛰ 灵峰</div>
+                        </div></a
+                    ><a
+                        class="travel-card"
+                        data-category="山野"
                         data-search="百丈漈 · 水帘洞穿越记 百丈漈的震撼与水帘洞的奇妙体验。 · 💧 一漈 2025.07.24"
-                        data-start-date="2025-07-24"
-                        data-year="2025"
+                        data-end-date="2025-07-24" data-start-date="2025-07-24"
+                        data-year="2025" data-place="百丈漈"
                         href="/pages/travel/2025.7-百丈漈/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="百丈漈 · 水帘洞穿越记"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.7-百丈漈/百丈漈车站牌.webp"
+                                src="/media/pages/travel/thumbs/09951cf2c6.webp"
                             /><span>山野</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -502,15 +494,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="杭州 · 悟空的世界，钱塘的夜 走进《黑神话：悟空》艺术展，看角色、场景与创作细节。入夜之后，在钱塘江边看城市亮起灯。 杭州 · 16 张照片 2025.7.18 — 7.20"
-                        data-start-date="2025-07-18"
-                        data-year="2025"
+                        data-end-date="2025-07-20" data-start-date="2025-07-18"
+                        data-year="2025" data-place="杭州"
                         href="/pages/travel/2025.7-杭州/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="杭州 · 悟空的世界，钱塘的夜"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.7-杭州/IMG_20250719_194058.webp"
+                                src="/media/pages/travel/thumbs/fc7e2cc1c0.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -528,15 +520,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="宁波 · 音乐节的雨，溪口的晴 雨衣和泥地里的音乐节，雨后的彩虹，第二天山间的建筑与溪口街巷。把宁波的两种天气，收进同一本相册。 宁波 · 16 张照片 2025.7.12 — 7.13"
-                        data-start-date="2025-07-12"
-                        data-year="2025"
+                        data-end-date="2025-07-13" data-start-date="2025-07-12"
+                        data-year="2025" data-place="宁波"
                         href="/pages/travel/2025.7-宁波/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="宁波 · 音乐节的雨，溪口的晴"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.7-宁波/IMG_20250713_162212.webp"
+                                src="/media/pages/travel/thumbs/b95afc7c0b.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -554,15 +546,15 @@
                         class="travel-card"
                         data-category="校园"
                         data-search="上海交大面试 · 第一次独自旅行 到访上海交大，参加三位一体面试。 · 🎓 面试 2025.06.16"
-                        data-start-date="2025-06-16"
-                        data-year="2025"
+                        data-end-date="2025-06-16" data-start-date="2025-06-16"
+                        data-year="2025" data-place="上海"
                         href="/pages/travel/2025.6-上海交通大学/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="上海交大面试 · 第一次独自旅行"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.6-上海交通大学/上海南站.webp"
+                                src="/media/pages/travel/thumbs/b3100c2f2a.webp"
                             /><span>校园</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -578,15 +570,15 @@
                         class="travel-card"
                         data-category="校园"
                         data-search="南京大学强基记 · 赴沪赶考 参加南大强基计划考试。 · 🏛 南大 2025.06.15-16"
-                        data-start-date="2025-06-15"
-                        data-year="2025"
+                        data-end-date="2025-06-16" data-start-date="2025-06-15"
+                        data-year="2025" data-place="南京"
                         href="/pages/travel/2025.6-南京大学/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="南京大学强基记 · 赴沪赶考"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.6-南京大学/南京大学1.jpg"
+                                src="/media/pages/travel/thumbs/2772229cfe.webp"
                             /><span>校园</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -602,15 +594,15 @@
                         class="travel-card"
                         data-category="看球"
                         data-search="杭州 · 支持浙江队 2-2 上海上港 黄龙体育中心现场观赛，感受足球激情。 · ⚽ 中超 2025.06.14"
-                        data-start-date="2025-06-14"
-                        data-year="2025"
+                        data-end-date="2025-06-14" data-start-date="2025-06-14"
+                        data-year="2025" data-place="杭州"
                         href="/pages/travel/2025.6-杭州/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="杭州 · 支持浙江队 2-2 上海上港"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2025.6-杭州/浙江队2-2上海上港.jpg"
+                                src="/media/pages/travel/thumbs/dc570ad3be.webp"
                             /><span>看球</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -626,15 +618,15 @@
                         class="travel-card"
                         data-category="城市"
                         data-search="上海 · 学考全A捷报之旅 外滩夜景、交大校园、LPL现场观赛。 · 🌟 学考全A 2024.07.28-30"
-                        data-start-date="2024-07-28"
-                        data-year="2024"
+                        data-end-date="2024-07-30" data-start-date="2024-07-28"
+                        data-year="2024" data-place="上海"
                         href="/pages/travel/2024.7-上海/"
                         ><div class="travel-card-cover">
                             <img
                                 alt="上海 · 学考全A捷报之旅"
                                 decoding="async"
                                 loading="lazy"
-                                src="/media/pages/travel/2024.7-上海/学考1.jpg"
+                                src="/media/pages/travel/thumbs/2ff0a39147.webp"
                             /><span>城市</span
                             ><span aria-hidden="true" class="travel-card-arrow">↗</span>
                         </div>
@@ -659,6 +651,6 @@
                 ><a href="#">回到顶部 ↑</a>
             </footer>
         </main>
-        <script defer="" src="/pages/_shared/collection-sort.js?v=20261023"></script>
+        <script defer="" src="/pages/_shared/collection-sort.js?v=end1"></script>
     </body>
 </html>

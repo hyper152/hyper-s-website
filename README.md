@@ -74,10 +74,10 @@ ollama serve
 
 ```powershell
 ollama pull qwen2.5:7b-instruct
-ollama create qwen2.5-7b-hyper -f pages/talk/Modelfile-qwen2.5-7b
+ollama create hyper-soul -f data/Modelfile-hyper-soul
 ```
 
-Ollama 未启动或模型缺失时，AI 问答返回 502，留言板及其他功能仍可使用。
+Ollama 未启动或模型缺失时，AI 问答返回 502 或 404，留言板及其他功能仍可使用。
 
 `/api/ollama/chat` 是流式接口：`main.py` 的 `_stream_flask_response()` 逐块转发，回答边生成边显示；其他 `/api/` 接口仍是整段返回。
 
@@ -180,7 +180,7 @@ python -m src.backfill_message_ips --apply   # 先备份数据库，再补录
 python -m src.import_legacy_sites --source E:/projects/web/backup
 ```
 
-导入摘要和缺失引用检查结果写入 `pages/projects/web/import-manifest.json`。重建媒体文件后同步更新 `media/README.md`；旧地址跳转的服务端改动需重启网站生效。
+导入摘要和缺失引用检查结果写入 `data/import-manifest.json`。重建媒体文件后同步更新 `media/README.md`；旧地址跳转的服务端改动需重启网站生效。
 
 ## 项目结构
 

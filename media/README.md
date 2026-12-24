@@ -1,6 +1,10 @@
 # 媒体文件路径清单
 
-共 836 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
+共 937 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
+
+## `media/pages/_shared/`（1 个）
+
+- `media/pages/_shared/sunset.svg`
 
 ## `media/pages/diy/`（20 个）
 
@@ -37,6 +41,15 @@
 - `media/pages/diy/2026.9-desktop/rtx5050-gpuz.jpg`
 - `media/pages/diy/2026.9-desktop/rtx5050-installed.webp`
 
+## `media/pages/diy/thumbs/`（6 个）
+
+- `media/pages/diy/thumbs/5187b439f9.webp`
+- `media/pages/diy/thumbs/5f95acae02.webp`
+- `media/pages/diy/thumbs/9094b457e0.webp`
+- `media/pages/diy/thumbs/991bce72c1.webp`
+- `media/pages/diy/thumbs/b7c92f1d74.webp`
+- `media/pages/diy/thumbs/e1a89cbec1.webp`
+
 ## `media/pages/games/CS/`（5 个）
 
 - `media/pages/games/CS/match-night-01.webp`
@@ -53,11 +66,19 @@
 - `media/pages/games/mc/2026.2.20.webp`
 - `media/pages/games/mc/2026.2.24.webp`
 
-## `media/pages/home/img/`（1 个）
+## `media/pages/games/thumbs/`（2 个）
 
-- `media/pages/home/img/bg.png`
+- `media/pages/games/thumbs/428a086584.webp`
+- `media/pages/games/thumbs/ea7fc9d653.webp`
 
-## `media/pages/projects/2026电赛TI杯省赛/`（37 个）
+## `media/pages/home/`（4 个）
+
+- `media/pages/home/avatar.webp`
+- `media/pages/home/dino.svg`
+- `media/pages/home/hyper.png`
+- `media/pages/home/skyline.svg`
+
+## `media/pages/projects/2026电赛TI杯省赛/`（29 个）
 
 - `media/pages/projects/2026电赛TI杯省赛/2026-07-31 01-43-08.mp4`
 - `media/pages/projects/2026电赛TI杯省赛/2026年全国大学生电子设计竞赛重庆赛区选拔赛.docx`
@@ -65,12 +86,8 @@
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260728_151325.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260728_194444.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260728_194444.webp`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260730_193836.jpg`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260730_193836.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_105333.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_105333.webp`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_154033.jpg`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_154033.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_230912.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260731_230912.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_000235.jpg`
@@ -79,8 +96,6 @@
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_024343.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_052919.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_052919.webp`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_081644.jpg`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_081644.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_222829.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_222829.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_223341.jpg`
@@ -89,17 +104,17 @@
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260801_230724.webp`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260804_094935.jpg`
 - `media/pages/projects/2026电赛TI杯省赛/IMG_20260804_094935.webp`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260804_101942.jpg`
-- `media/pages/projects/2026电赛TI杯省赛/IMG_20260804_101942.webp`
 - `media/pages/projects/2026电赛TI杯省赛/video-0.webp`
 - `media/pages/projects/2026电赛TI杯省赛/video-1.webp`
 - `media/pages/projects/2026电赛TI杯省赛/video-3.webp`
 - `media/pages/projects/2026电赛TI杯省赛/video_20260729_213108.mp4`
 - `media/pages/projects/2026电赛TI杯省赛/video_20260801_063550.mp4`
 
-## `media/pages/projects/CQU-coursehelper/`（1 个）
+## `media/pages/projects/cqu-2026/`（3 个）
 
-- `media/pages/projects/CQU-coursehelper/CQU-coursehelper.webp`
+- `media/pages/projects/cqu-2026/20261122_191019.webp`
+- `media/pages/projects/cqu-2026/20261122_191159.webp`
+- `media/pages/projects/cqu-2026/20261122_195013.webp`
 
 ## `media/pages/projects/CQU-CRTC机器人比赛/`（7 个）
 
@@ -136,7 +151,7 @@
 - `media/pages/projects/Gsing/团队荣誉/奖状_队伍_三等奖.pdf`
 - `media/pages/projects/Gsing/团队荣誉/奖状_队伍_二等奖.pdf`
 
-## `media/pages/projects/Gsing/精选/`（36 个）
+## `media/pages/projects/Gsing/精选/`（32 个）
 
 - `media/pages/projects/Gsing/精选/006-IMG_20260325_215305.jpg`
 - `media/pages/projects/Gsing/精选/006-IMG_20260325_215305.webp`
@@ -154,10 +169,6 @@
 - `media/pages/projects/Gsing/精选/062-IMG_20260713_041110.webp`
 - `media/pages/projects/Gsing/精选/077-IMG_20260714_200351.jpg`
 - `media/pages/projects/Gsing/精选/077-IMG_20260714_200351.webp`
-- `media/pages/projects/Gsing/精选/101-IMG_20260716_053205.jpg`
-- `media/pages/projects/Gsing/精选/101-IMG_20260716_053205.webp`
-- `media/pages/projects/Gsing/精选/109-IMG_20260716_161037.jpg`
-- `media/pages/projects/Gsing/精选/109-IMG_20260716_161037.webp`
 - `media/pages/projects/Gsing/精选/133-mmexport1784205697937.jpg`
 - `media/pages/projects/Gsing/精选/133-mmexport1784205697937.webp`
 - `media/pages/projects/Gsing/精选/135-mmexport1784205777658.jpg`
@@ -175,10 +186,9 @@
 - `media/pages/projects/Gsing/精选/比赛照片.jpg`
 - `media/pages/projects/Gsing/精选/比赛照片.webp`
 
-## `media/pages/projects/happy_run/`（2 个）
+## `media/pages/projects/happy_run/`（1 个）
 
 - `media/pages/projects/happy_run/happy_run.mp4`
-- `media/pages/projects/happy_run/happy_run.webp`
 
 ## `media/pages/projects/shared-parking/`（4 个）
 
@@ -201,6 +211,20 @@
 - `media/pages/projects/SRTP/prototype-control-20260628.webp`
 - `media/pages/projects/SRTP/prototype-test-20260603.mp4`
 - `media/pages/projects/SRTP/workbench-20260630.webp`
+
+## `media/pages/projects/thumbs/`（11 个）
+
+- `media/pages/projects/thumbs/055dc7aad2.webp`
+- `media/pages/projects/thumbs/4597e7f848.webp`
+- `media/pages/projects/thumbs/519fb175fb.webp`
+- `media/pages/projects/thumbs/547e37255a.webp`
+- `media/pages/projects/thumbs/5b3191deea.webp`
+- `media/pages/projects/thumbs/642ffa0bac.webp`
+- `media/pages/projects/thumbs/7b558e36d2.webp`
+- `media/pages/projects/thumbs/7fb5920fd9.webp`
+- `media/pages/projects/thumbs/b2bd0bfdeb.webp`
+- `media/pages/projects/thumbs/cefd379097.webp`
+- `media/pages/projects/thumbs/f049601892.webp`
 
 ## `media/pages/projects/web/`（8 个）
 
@@ -621,10 +645,9 @@
 - `media/pages/projects/web/hyper152.love/计算机大师/计算机 (2).jpg`
 - `media/pages/projects/web/hyper152.love/计算机大师/计算机 (3).jpg`
 
-## `media/pages/projects/声控开关灯/`（2 个）
+## `media/pages/projects/声控开关灯/`（1 个）
 
 - `media/pages/projects/声控开关灯/2025-12-31-声控开关灯.mp4`
-- `media/pages/projects/声控开关灯/2025-12-31-声控开关灯.webp`
 
 ## `media/pages/projects/电赛校赛/`（6 个）
 
@@ -697,6 +720,37 @@
 - `media/pages/study/ACM/daily-26-9-7.jpg`
 - `media/pages/study/ACM/daily-26-9-8.jpg`
 - `media/pages/study/ACM/daily-26-9-9.jpg`
+
+## `media/pages/study/math/`（1 个）
+
+- `media/pages/study/math/教材下册-高等数学-段正敏-高等教育出版社.pdf`
+
+## `media/pages/study/math/例题/`（5 个）
+
+- `media/pages/study/math/例题/多元函数在(0,0)处的连续性、偏导数、可微性及方向导数.pdf`
+- `media/pages/study/math/例题/异面直线判定及距离计算.pdf`
+- `media/pages/study/math/例题/斯托克斯.png`
+- `media/pages/study/math/例题/椭圆长轴短轴长度求解：拉格朗日乘数法.pdf`
+- `media/pages/study/math/例题/求二元函数的极值.pdf`
+
+## `media/pages/study/math/知识点/`（16 个）
+
+- `media/pages/study/math/知识点/二元函数极值计算方法.pdf`
+- `media/pages/study/math/知识点/二元函数极限与泰勒公式速记版.pdf`
+- `media/pages/study/math/知识点/函数连续性、偏导数、可微性、方向导数关系与分析.pdf`
+- `media/pages/study/math/知识点/复合函数偏导数的链式法则核心知识点.pdf`
+- `media/pages/study/math/知识点/对称式与参数式方程.pdf`
+- `media/pages/study/math/知识点/平面点集基本定义.pdf`
+- `media/pages/study/math/知识点/微分方程的解法.pdf`
+- `media/pages/study/math/知识点/斯托克斯公式知识点总结.pdf`
+- `media/pages/study/math/知识点/曲面法向量的核心求解方法.pdf`
+- `media/pages/study/math/知识点/格林公式知识点总结.pdf`
+- `media/pages/study/math/知识点/梯度运算的常用推论表.pdf`
+- `media/pages/study/math/知识点/点火公式详解.pdf`
+- `media/pages/study/math/知识点/球面积分.pdf`
+- `media/pages/study/math/知识点/级数收敛与收敛半径知识点总结.pdf`
+- `media/pages/study/math/知识点/高斯公式知识点总结.pdf`
+- `media/pages/study/math/知识点/📚 曲线积分全知识点总结.pdf`
 
 ## `media/pages/travel/2024.7-上海/`（9 个）
 
@@ -1096,6 +1150,46 @@
 - `media/pages/travel/2026.8-黄山/IMG_20260814_142543.jpg`
 - `media/pages/travel/2026.8-黄山/IMG_20260814_142543.webp`
 
+## `media/pages/travel/cqu/`（12 个）
+
+- `media/pages/travel/cqu/20250914_083809.webp`
+- `media/pages/travel/cqu/20250914_110649.webp`
+- `media/pages/travel/cqu/20251006_193436.webp`
+- `media/pages/travel/cqu/20251019_164753.webp`
+- `media/pages/travel/cqu/20251020_204804.webp`
+- `media/pages/travel/cqu/20251021_135838.webp`
+- `media/pages/travel/cqu/20251024_070740.webp`
+- `media/pages/travel/cqu/20251113_155357.webp`
+- `media/pages/travel/cqu/20251205_215317.webp`
+- `media/pages/travel/cqu/20260304_195350.webp`
+- `media/pages/travel/cqu/20260518_150737.webp`
+- `media/pages/travel/cqu/20260518_150800.webp`
+
+## `media/pages/travel/thumbs/`（22 个）
+
+- `media/pages/travel/thumbs/09951cf2c6.webp`
+- `media/pages/travel/thumbs/15394dc3ef.webp`
+- `media/pages/travel/thumbs/1b84fe5d88.webp`
+- `media/pages/travel/thumbs/2772229cfe.webp`
+- `media/pages/travel/thumbs/2ff0a39147.webp`
+- `media/pages/travel/thumbs/3c65c59846.webp`
+- `media/pages/travel/thumbs/3c6a1bc62e.webp`
+- `media/pages/travel/thumbs/3dcf967c7d.webp`
+- `media/pages/travel/thumbs/3e9d79c7fe.webp`
+- `media/pages/travel/thumbs/4cf41669d1.webp`
+- `media/pages/travel/thumbs/7c28a0b806.webp`
+- `media/pages/travel/thumbs/a2d3e22d53.webp`
+- `media/pages/travel/thumbs/aa4a6319e1.webp`
+- `media/pages/travel/thumbs/af0b8438c6.webp`
+- `media/pages/travel/thumbs/b3100c2f2a.webp`
+- `media/pages/travel/thumbs/b95afc7c0b.webp`
+- `media/pages/travel/thumbs/cb9675dfdd.webp`
+- `media/pages/travel/thumbs/dc570ad3be.webp`
+- `media/pages/travel/thumbs/e59f53ce97.webp`
+- `media/pages/travel/thumbs/ec92c3a34b.webp`
+- `media/pages/travel/thumbs/ee9219b607.webp`
+- `media/pages/travel/thumbs/fc7e2cc1c0.webp`
+
 ## `media/pages/YY往事/2024-BLGvsT1/`（27 个）
 
 - `media/pages/YY往事/2024-BLGvsT1/championship-poster.webp`
@@ -1129,10 +1223,18 @@
 ## `media/pages/YY往事/EDG夺冠/`（3 个）
 
 - `media/pages/YY往事/EDG夺冠/kskbl.webp`
-- `media/pages/YY往事/EDG夺冠/赢下决赛图二.mov`
-- `media/pages/YY往事/EDG夺冠/赢下半决.mov`
+- `media/pages/YY往事/EDG夺冠/赢下决赛图二.mp4`
+- `media/pages/YY往事/EDG夺冠/赢下半决.mp4`
 
-## `media/pages/YY往事/机房往事/`（15 个）
+## `media/pages/YY往事/thumbs/`（5 个）
+
+- `media/pages/YY往事/thumbs/122ad49fc1.webp`
+- `media/pages/YY往事/thumbs/2750f1d2bb.webp`
+- `media/pages/YY往事/thumbs/46c1e68ddc.webp`
+- `media/pages/YY往事/thumbs/5a1ce05124.webp`
+- `media/pages/YY往事/thumbs/920db28b8d.webp`
+
+## `media/pages/YY往事/机房往事/`（14 个）
 
 - `media/pages/YY往事/机房往事/2024.10.1-LOL双排.webp`
 - `media/pages/YY往事/机房往事/2024.10.1国庆留校机房五排瓦.webp`
@@ -1144,15 +1246,13 @@
 - `media/pages/YY往事/机房往事/2024.7.5-机房CS1.6.webp`
 - `media/pages/YY往事/机房往事/2024.8.26-EDG牛逼.webp`
 - `media/pages/YY往事/机房往事/2024.9.2-购买黑神话悟空.webp`
-- `media/pages/YY往事/机房往事/74404.webp`
 - `media/pages/YY往事/机房往事/mc-2024.6.24.webp`
 - `media/pages/YY往事/机房往事/最后一个假期-距离高考还有6天.jpg`
 - `media/pages/YY往事/机房往事/机房双排.webp`
 - `media/pages/YY往事/机房往事/英雄联盟定级铂金.webp`
 
-## `media/pages/YY往事/觉醒年代/`（2 个）
+## `media/pages/YY往事/觉醒年代/`（1 个）
 
-- `media/pages/YY往事/觉醒年代/cover.webp`
 - `media/pages/YY往事/觉醒年代/lhn版觉醒年代.mp4`
 
 ## `media/pages/YY往事/返校宣讲/`（16 个）
@@ -1173,3 +1273,37 @@
 - `media/pages/YY往事/返校宣讲/足球.webp`
 - `media/pages/YY往事/返校宣讲/跟zbh的离别.webp`
 - `media/pages/YY往事/返校宣讲/高中去的网吧.webp`
+
+## `media/reports/`（31 个）
+
+- `media/reports/atlas-out.png`
+- `media/reports/atlas-phone-sm.png`
+- `media/reports/atlas-wheel.png`
+- `media/reports/detail-mobileAtlas-sm.png`
+- `media/reports/detail-pin.png`
+- `media/reports/detail-travel.png`
+- `media/reports/dino-home.png`
+- `media/reports/dino-mobile-sm.png`
+- `media/reports/dino-projects.png`
+- `media/reports/globe-phone-sm.png`
+- `media/reports/globe-pin.png`
+- `media/reports/globe-travel.png`
+- `media/reports/hyper-a.png`
+- `media/reports/hyper-b.png`
+- `media/reports/hyper-c.png`
+- `media/reports/hyper-d.png`
+- `media/reports/hyper-e.png`
+- `media/reports/hyper-f.png`
+- `media/reports/hyper-h.png`
+- `media/reports/hyper-i.png`
+- `media/reports/hyper-k.png`
+- `media/reports/hyper-os-desktop.png`
+- `media/reports/hyper-os-game.png`
+- `media/reports/hyper-os-mobile.png`
+- `media/reports/hyper-os-projects.png`
+- `media/reports/legacy-home-centered-20261023.png`
+- `media/reports/legacy-sites-preview.png`
+- `media/reports/os3-cs.png`
+- `media/reports/os3-home.png`
+- `media/reports/os3-mobile-sm.png`
+- `media/reports/os3-travel.png`

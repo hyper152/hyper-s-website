@@ -137,15 +137,9 @@ body .page-heading h1 span {
     transform:translateY(-5px)
 }
 
-body[data-site-theme] .video-grid>a.video-card {
-    border-radius:8px!important;
-    box-shadow:none!important;
-    background:#fafbf7!important
-}
 
-body[data-site-theme] .video-grid>a.video-card:hover {
-    box-shadow:0 15px 35px #203b320c!important
-}
+
+
 
 .video-cover {
     aspect-ratio:16/10;

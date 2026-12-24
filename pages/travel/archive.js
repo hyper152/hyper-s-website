@@ -18,7 +18,7 @@
             if (matches) visible += 1;
         });
         count.textContent = visible;
-        result.textContent = `${visible} 段旅程${visible === cards.length ? "，按开始时间降序" : ` / 共 ${cards.length} 段`}`;
+        result.textContent = `${visible} 段旅程${visible === cards.length ? "，按结束时间降序" : ` / 共 ${cards.length} 段`}`;
         empty.hidden = visible > 0;
         document
             .querySelectorAll("[data-year-filter]")
