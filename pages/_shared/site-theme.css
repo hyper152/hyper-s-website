@@ -1,3 +1,4 @@
+html { -webkit-tap-highlight-color: transparent }
 /* Shared visual language for all public pages. Page CSS retains layout and behavior. */
 :root {
     --site-paper: #fff9e9;

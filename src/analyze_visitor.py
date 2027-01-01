@@ -611,6 +611,63 @@ def get_stats_payload(max_age=STATS_CACHE_SECONDS, refresh=False):
         return payload
 
 
+def build_day_detail(days, limit=200, offset=0, snapshot=None, *, ip="", summary=False):
+    """按访问记录的本地日期查询。固定最大行号，避免分页过程中新增访问挤动结果。"""
+    days = sorted(set(days))
+    if not 1 <= len(days) <= 366:
+        raise ValueError('请选择 1 至 366 个日期')
+    bounds, clauses = [], []
+    for day in days:
+        start, end = parse_date_arg(day)
+        if start is None:
+            raise ValueError('日期格式无效')
+        bounds.append(start.date().isoformat())
+        if end is None:
+            clauses.append('(time >= ?)')
+        else:
+            clauses.append('(time >= ? AND time < ?)')
+            bounds.append((end + timedelta(days=1)).date().isoformat())
+    if snapshot is not None and not 0 <= snapshot < 2**63:
+        raise ValueError('无效快照')
+    if not 0 <= offset < 2**63:
+        raise ValueError('无效偏移')
+    limit = max(1, min(limit, 500))
+    ranges = ' OR '.join(clauses)
+    where = f'FROM visits WHERE row_id <= ? AND ({ranges})'
+    with get_store().connection() as db:
+        db.execute('BEGIN')
+        if snapshot is None:
+            snapshot = db.execute('SELECT COALESCE(MAX(row_id), 0) FROM visits').fetchone()[0]
+        args = [snapshot, *bounds]
+        if ip:
+            selected = db.execute('SELECT time, user, method, path, status ' + where +
+                                  ' AND ip = ? ORDER BY time DESC, row_id DESC', [*args, ip])
+            matches = [dict(time=t, ip=ip, user=u, method=m, path=p, status=s)
+                       for t, u, m, p, s in selected]
+            return build_ip_detail(ip, matches, limit, offset)
+        stats = None
+        if summary and offset == 0:
+            selected = db.execute('SELECT ip, user, time, status ' + where, args)
+            matches = [dict(ip=i or '未知', user=u, time=t, status=s) for i, u, t, s in selected]
+            stats = build_stats_payload(matches, top_ips=0, top_paths=0, trend_days=0)
+            total = len(matches)
+        else:
+            total = db.execute('SELECT COUNT(*) ' + where, args).fetchone()[0]
+        rows = db.execute('SELECT time, ip, user, method, path, status ' + where +
+                          ' ORDER BY time DESC, row_id DESC LIMIT ? OFFSET ?',
+                          [*args, limit, offset]).fetchall()
+    columns = ('time', 'ip', 'user', 'method', 'path', 'status')
+    records = [dict(zip(columns, row)) for row in rows]
+    regions = {}
+    for record in records:
+        ip = record['ip']
+        if ip not in regions:
+            regions[ip] = ('🏠 内网' if is_internal_ip(ip) else region_label(ip)) if ip else '未知'
+        record['region'] = regions[ip]
+    return {'records': records, 'stats': stats,
+            'total': total, 'snapshot': snapshot, 'has_more': offset + len(rows) < total}
+
+
 def build_ip_detail(ip, records=None, limit=200, offset=0):
     """单个 IP 的详细访问记录（页面弹窗用），IP 非法时返回 None。
 

@@ -1,9 +1,9 @@
-// /pages/visit/ 访问分析页面：读取 /api/visit-stats 并渲染总览、地区与排行。
+// /visit/ 访问分析页面：读取 /api/visit-stats 并渲染总览、地区与排行。
 (() => {
     'use strict';
 
     const API = '/api/visit-stats';
-    const LOGIN_URL = '/pages/login/index.html?redirect=%2Fpages%2Fvisit%2F';
+    const LOGIN_URL = '/login/index.html?redirect=%2Fvisit%2F';
     // 每个地区 entries: [IP, 访问次数, 登录用户列表, 最后访问时间]
     const IP_INDEX = 0;
     const VISITS_INDEX = 1;
@@ -38,10 +38,6 @@
         domesticNote: document.getElementById('domesticNote'),
         overseas: document.getElementById('overseasList'),
         overseasNote: document.getElementById('overseasNote'),
-        internal: document.getElementById('internalList'),
-        internalNote: document.getElementById('internalNote'),
-        topIps: document.getElementById('topIpBody'),
-        paths: document.getElementById('pathList'),
         locked: document.getElementById('lockedPanel'),
         lockedTitle: document.getElementById('lockedTitle'),
         lockedMessage: document.getElementById('lockedMessage'),
@@ -82,6 +78,8 @@
     }
 
     function showLocked(title, message) {
+        state.payload = null;
+        resetDays();
         document.body.classList.add('is-locked');
         dom.locked.hidden = false;
         dom.lockedTitle.textContent = title;
@@ -179,29 +177,6 @@
         container.innerHTML = html;
     }
 
-    function renderTopIps(topIps) {
-        dom.topIps.innerHTML = topIps.map((item, index) => {
-            const users = (item.users || []).join(', ') || '游客';
-            const region = regionName(item.region);
-            return `<tr data-search="${escapeHtml(`${item.ip} ${region} ${users}`.toLowerCase())}">`
-                + `<td class="rank">${index + 1}</td>`
-                + `<td class="is-ip">${escapeHtml(item.ip)}</td>`
-                + `<td>${escapeHtml(region)}</td>`
-                + `<td>${number(item.visits)}</td>`
-                + `<td>${escapeHtml(users)}</td>`
-                + `<td>${escapeHtml(shortTime(item.last_seen))}</td></tr>`;
-        }).join('');
-    }
-
-    function renderPaths(paths) {
-        const max = paths.reduce((top, item) => Math.max(top, item.visits), 0);
-        dom.paths.innerHTML = paths.map((item) => (
-            `<li data-search="${escapeHtml(item.path.toLowerCase())}">`
-            + `<span class="path-text" title="${escapeHtml(item.path)}">${escapeHtml(item.path)}</span>`
-            + `<span class="path-count">${number(item.visits)} 次 · 占峰值 ${share(item.visits, max)}</span></li>`
-        )).join('');
-    }
-
     function applyFilter() {
         const keyword = state.filter.trim().toLowerCase();
         const matches = (text) => !keyword || text.includes(keyword);
@@ -233,11 +208,6 @@
             }
         });
 
-        // 只过滤主页面上的列表，弹窗里的明细表不受搜索框影响。
-        document.querySelectorAll('main .visit-table tbody tr, main .path-list li').forEach((row) => {
-            row.classList.toggle('is-hidden', !matches(row.dataset.search || ''));
-        });
-
         if (dom.filterStatus) {
             if (!keyword) {
                 dom.filterStatus.hidden = true;
@@ -253,26 +223,21 @@
 
     function render(payload) {
         state.payload = payload;
+        dom.trend.closest('section').hidden = Boolean(payload.filtered);
+        const failed = document.getElementById('failedList');
+        failed.hidden = !payload.failed?.length;
+        if (!failed.hidden) renderRegionList(failed, payload.failed, { preview: false });
+        else failed.replaceChildren();
         renderCards(payload);
         renderTrend(payload.daily || []);
         renderRegionList(dom.domestic, payload.domestic || [],
             { key: 'domestic', emptyText: '暂无国内访问记录' });
         renderRegionList(dom.overseas, payload.overseas || [],
             { key: 'overseas', emptyText: '暂无国外访问记录' });
-        const internal = payload.internal || { ips: 0, visits: 0, entries: [] };
-        renderRegionList(dom.internal, internal.ips ? [{
-            label: internal.label,
-            ips: internal.ips,
-            visits: internal.visits,
-            entries: internal.entries,
-        }] : [], { preview: false, emptyText: '暂无内网访问记录' });
-        renderTopIps(payload.top_ips || []);
-        renderPaths(payload.top_paths || []);
         dom.domesticNote.textContent = `${payload.domestic.length} 个省份/地区 · 按访问次数降序`;
         dom.overseasNote.textContent = `${payload.overseas.length} 个国家/地区 · 按访问次数降序`;
-        dom.internalNote.textContent = `${number(internal.ips)} IP · ${number(internal.visits)} 次`;
         dom.generatedAt.textContent = `生成于 ${payload.generated_at}`;
-        dom.visitRange.textContent = `报告：${payload.report_file}`;
+        dom.visitRange.textContent = payload.filtered ? "所选日期统计" : `报告：${payload.report_file}`;
         document.body.classList.toggle('no-detail', !canViewDetail());
         if (dom.detailHint) {
             dom.detailHint.textContent = canViewDetail()
@@ -286,8 +251,11 @@
 
     const DETAIL_PAGE_SIZE = 200;
 
-    async function fetchDetail(ip, offset) {
+    async function fetchDetail(ip, offset, dates = days, snapshot = dayQuery?.snapshot) {
         const params = new URLSearchParams({ ip, offset: String(offset), limit: String(DETAIL_PAGE_SIZE) });
+        dates.forEach(day => params.append('day', day));
+        if (!ip && !offset) params.set('summary', '1');
+        if (snapshot !== null) params.set('snapshot', snapshot);
         const response = await fetch(`/api/visit-detail?${params}`, {
             headers: { Accept: 'application/json', ...authHeaders() },
             credentials: 'include',
@@ -306,17 +274,147 @@
         return response.json();
     }
 
-    function recordRows(records) {
+    function recordRows(records, showIp = false) {
         return records.map((item) => {
             const status = String(item.status === undefined ? '' : item.status);
             const statusClass = /^[45]/.test(status) ? 'status-error' : 'status-ok';
             const user = item.user && item.user !== '游客' ? item.user : '游客';
-            return `<tr><td>${escapeHtml(shortTime(item.time))}</td><td>${escapeHtml(user)}</td>`
+            const ip = escapeHtml(item.ip || '');
+            const ipCell = showIp ? `<td><button type="button" class="ip-chip" data-ip="${ip}">${ip}</button></td><td>${escapeHtml(regionName(item.region) || "未知")}</td>` : '';
+            return `<tr><td>${escapeHtml(item.time || '—')}</td>${ipCell}<td>${escapeHtml(user)}</td>`
                 + `<td>${escapeHtml(item.method)}</td>`
                 + `<td class="is-path">${escapeHtml(item.path)}</td>`
                 + `<td class="${statusClass}">${escapeHtml(status)}</td></tr>`;
         }).join('');
     }
+
+    const days = new Set();
+    const dayElement = name => document.getElementById('day' + name);
+    const dayRows = dayElement('Rows');
+    const dayScroll = dayElement('Scroll');
+    const dayMore = dayElement('More');
+    const dayStatus = dayElement('Status');
+    let dayQuery;
+    let fullStats;
+
+    function localDate(offset) {
+        const date = new Date();
+        date.setDate(date.getDate() + offset);
+        return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+            .map(n => String(n).padStart(2, '0')).join('-');
+    }
+
+    function resetDays() {
+        dayQuery = { snapshot: null, loading: false };
+        dayElement('Panel').hidden = !canViewDetail();
+        if (!canViewDetail()) days.clear();
+        dayElement('Details').hidden = true;
+        dayElement('Details').open = false;
+        dayRows.replaceChildren();
+        if (!days.size && state.payload?.filtered) render(fullStats);
+        for (const element of [document.getElementById('statCards'), dom.domestic.closest('section'),
+                               dom.overseas.closest('section'), dom.trend.closest('section')]) {
+            element.classList.toggle('is-hidden', Boolean(days.size));
+        }
+        dayScroll.hidden = dayMore.hidden = true;
+        dayElement('Selection').replaceChildren(...Array.from(days).sort().reverse().map(day => {
+            const button = document.createElement('button');
+            button.className = 'day-option';
+            button.textContent = day.replace(/-$/, ' 至今') + ' ×';
+            button.setAttribute('aria-label', '移除 ' + day);
+            button.onclick = () => { setDays([...days].filter(value => value !== day)); };
+            return button;
+        }));
+        dayStatus.textContent = '当前显示全部日期。';
+        if (days.size) loadDays();
+    }
+
+    async function loadDays() {
+        const query = dayQuery;
+        if (!days.size || query.loading || !canViewDetail()) return;
+        query.loading = true;
+        dayMore.hidden = true;
+        dayStatus.textContent = '正在读取访问记录…';
+        try {
+            const data = await fetchDetail('', dayRows.rows.length, days, query.snapshot);
+            if (query !== dayQuery) return;
+            if (!dayRows.rows.length) {
+                if (!data.stats) throw new Error('请重启网站服务以启用按日期统计');
+                render({ ...data.stats, filtered: true, viewer: fullStats.viewer });
+                document.getElementById('statCards').classList.remove('is-hidden');
+                dom.domestic.closest('section').classList.remove('is-hidden');
+                dom.overseas.closest('section').classList.remove('is-hidden');
+                dayElement('Details').hidden = !data.total;
+            }
+            query.snapshot = data.snapshot;
+            dayRows.insertAdjacentHTML('beforeend', recordRows(data.records, true));
+            dayScroll.hidden = !data.total;
+            dayStatus.textContent = data.total
+                ? `共 ${number(state.payload.totals.ips)} 个 IP · 已加载明细 ${number(dayRows.rows.length)} / ${number(data.total)} 条`
+                : '所选日期没有访问记录';
+            dayMore.hidden = !data.has_more;
+            dayMore.textContent = '加载更多';
+        } catch (error) {
+            if (query !== dayQuery) return;
+            dayStatus.textContent = error.message;
+            dayMore.textContent = '重试';
+            dayMore.hidden = false;
+        } finally {
+            query.loading = false;
+        }
+    }
+
+    const dayInput = dayElement('Input');
+
+    function parseDays(text) {
+        const tokens = text.trim().split(/\s*[,，]\s*/);
+        const result = new Set();
+        for (const token of tokens) {
+            const match = /^(\d{4})([.-])(\d{1,2})\2(\d{1,2})(-?)$/.exec(token);
+            if (!match) throw new Error('请输入 2026.9.1 或 2026.9.1-');
+            const [, year, , month, date, suffix] = match;
+            const iso = [year, month.padStart(2, '0'), date.padStart(2, '0')].join('-');
+            const parsed = new Date(iso + 'T00:00:00Z');
+            if (year === '0000' || isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) {
+                throw new Error('日期不存在，请检查年月日');
+            }
+            if (suffix && tokens.length > 1) throw new Error('查询某天至今时，只需输入一个起始日期');
+            result.add(iso + suffix);
+        }
+        if (result.size > 366) throw new Error('最多选择 366 天');
+        return result;
+    }
+
+    function setDays(selected) {
+        days.clear();
+        selected.forEach(day => days.add(day));
+        dayInput.setCustomValidity('');
+        dayInput.value = [...days].map(day => day.replace(/^(\d{4})-0?(\d+)-0?(\d+)/, '$1.$2.$3')).join(', ');
+        resetDays();
+    }
+
+    dayInput.oninput = () => dayInput.setCustomValidity('');
+    dayElement('Form').onsubmit = event => {
+        event.preventDefault();
+        let selected;
+        try {
+            selected = parseDays(dayInput.value);
+        } catch (error) {
+            dayInput.setCustomValidity(error.message);
+            dayInput.reportValidity();
+            return;
+        }
+        setDays(selected);
+    };
+    dayElement('Today').onclick = () => setDays([localDate(0)]);
+    dayElement('Yesterday').onclick = () => setDays([localDate(-1)]);
+    dayElement('Clear').onclick = () => setDays([]);
+    dayMore.onclick = loadDays;
+    dayScroll.onscroll = () => {
+        if (!dayMore.hidden && dayScroll.scrollTop + dayScroll.clientHeight >= dayScroll.scrollHeight - 100) {
+            loadDays();
+        }
+    };
 
     function updateMoreButton(data) {
         const count = dom.detailBody.querySelector('#detailCount');
@@ -436,7 +534,9 @@
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
-            render(await response.json());
+            fullStats = await response.json();
+            render(fullStats);
+            resetDays();
         } catch (error) {
             showAlert(`加载访问分析失败：${error.message}。请稍后点击“刷新数据”重试。`);
         } finally {

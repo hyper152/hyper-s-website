@@ -1,0 +1,2 @@
+game.hyper.zj.cn. 300 IN CNAME frp-six.com. ; cf_tags=cf-proxied:false
+_minecraft._tcp.game.hyper.zj.cn. 300 IN SRV 0 5 40402 frp-six.com.

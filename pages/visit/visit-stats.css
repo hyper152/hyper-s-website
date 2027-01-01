@@ -1,4 +1,4 @@
-/* /pages/visit/ 访问分析页面。配色与卡片语言沿用 site-theme.css 的 garden 主题。 */
+/* /visit/ 访问分析页面。配色与卡片语言沿用 site-theme.css 的 garden 主题。 */
 .visit-shell {
     padding-bottom: 60px;
 }
@@ -506,6 +506,24 @@ body.is-locked :is(.visit-toolbar, .stat-cards, .visit-panel:not(.visit-locked),
 .detail-paths .count {
     color: var(--site-muted, #7c847c);
 }
+#dayPanel[hidden], #dayPanel [hidden] { display: none !important; }
+#dayForm, #daySelection { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#daySelection:not(:empty) { margin-top: 12px; }
+#dayInput, .day-option {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--site-line, #e0e5da);
+    border-radius: 12px;
+    color: var(--site-green, #43684b);
+    background: #fff;
+    cursor: pointer;
+}
+.day-option:hover, #daySelection button { background: var(--site-tint, #edf1e7); }
+#dayScroll { max-height: 60vh; }
+#dayRows td { white-space: nowrap; }
+#dayRows td.is-path { white-space: normal; }
+
 .detail-records {
     max-height: 46vh;
     overflow: auto;

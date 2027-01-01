@@ -1,6 +1,6 @@
 # 媒体文件路径清单
 
-共 937 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
+共 938 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
 
 ## `media/pages/_shared/`（1 个）
 
@@ -1251,8 +1251,9 @@
 - `media/pages/YY往事/机房往事/机房双排.webp`
 - `media/pages/YY往事/机房往事/英雄联盟定级铂金.webp`
 
-## `media/pages/YY往事/觉醒年代/`（1 个）
+## `media/pages/YY往事/觉醒年代/`（2 个）
 
+- `media/pages/YY往事/觉醒年代/hyp版觉醒年代.mp4`
 - `media/pages/YY往事/觉醒年代/lhn版觉醒年代.mp4`
 
 ## `media/pages/YY往事/返校宣讲/`（16 个）

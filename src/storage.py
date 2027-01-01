@@ -2,7 +2,7 @@
 import json
 import os
 import sqlite3
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -29,6 +29,11 @@ class Store:
                 CREATE UNIQUE INDEX IF NOT EXISTS users_unique_username
                     ON users(trim(username) COLLATE NOCASE)
                     WHERE username IS NOT NULL AND trim(username) != '';
+                CREATE TABLE IF NOT EXISTS dino_challenge (
+                    email TEXT PRIMARY KEY, best INTEGER NOT NULL DEFAULT 0,
+                    run TEXT, started REAL, games INTEGER NOT NULL DEFAULT 0,
+                    cleared INTEGER NOT NULL DEFAULT 0, longest INTEGER NOT NULL DEFAULT 0,
+                    peak INTEGER);
                 CREATE TABLE IF NOT EXISTS dino_scores (
                     email TEXT PRIMARY KEY, best INTEGER NOT NULL DEFAULT 0,
                     run TEXT, started REAL);
@@ -43,6 +48,9 @@ class Store:
                     path TEXT, method TEXT, status INTEGER, record TEXT NOT NULL);
                 CREATE INDEX IF NOT EXISTS visits_time ON visits(time);
                 CREATE INDEX IF NOT EXISTS visits_ip_time ON visits(ip, time);
+                CREATE TABLE IF NOT EXISTS visit_events (
+                    id TEXT PRIMARY KEY, ip TEXT NOT NULL, received INTEGER NOT NULL);
+                CREATE INDEX IF NOT EXISTS events_ip_time ON visit_events(ip, received);
                 CREATE TABLE IF NOT EXISTS ai_questions (
                     row_id INTEGER PRIMARY KEY, time TEXT, user TEXT, ip TEXT,
                     question TEXT, record TEXT NOT NULL);
@@ -141,8 +149,21 @@ class Store:
         with self.connection() as db:
             return db.execute('SELECT COUNT(*) FROM visits').fetchone()[0]
 
-    def counter(self, increment=False, reset=False):
-        with self.connection(write=increment or reset) as db:
+    def record_pageview(self, item, limit=60):
+        with self.connection(write=True) as db:
+            if db.execute('SELECT 1 FROM visit_events WHERE id=?', (item['event_id'],)).fetchone():
+                return self.counter(transaction=db), False
+            now = int(datetime.now().timestamp())
+            recent = db.execute('SELECT COUNT(*) FROM visit_events WHERE ip=? AND received>?',
+                                (item['ip'], now - 60)).fetchone()[0]
+            if recent >= limit:
+                return None, False
+            db.execute('INSERT INTO visit_events VALUES (?,?,?)', (item['event_id'], item['ip'], now))
+            self._insert_record(db, 'visits', item)
+            return self.counter(increment=True, transaction=db), True
+
+    def counter(self, increment=False, reset=False, *, transaction=None):
+        with (self.connection(write=increment or reset) if transaction is None else nullcontext(transaction)) as db:
             row = db.execute("SELECT record FROM counters WHERE key='visits'").fetchone()
             data = json.loads(row[0]) if row else {}
             count = int(data.get('count', data.get('total_visits', 0)) or 0)

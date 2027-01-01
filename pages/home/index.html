@@ -6,38 +6,39 @@
     <meta name="theme-color" content="#493989">
     <meta name="description" content="Hyper 的个人桌面，收藏旅行、项目与竞赛、学习笔记和游戏。">
     <title>Hyper OS · 个人桌面</title>
-    <link rel="stylesheet" href="/pages/home/home.css?v=os3">
-    <script src="/pages/login/auth.js" defer></script>
-    <script src="/pages/home/home.js?v=os3" defer></script>
-    <script defer src="/pages/home/dino.js?v=os4"></script>
+    <link rel="stylesheet" href="/home/home.css?v=touch1">
+    <script src="/login/auth.js" defer></script>
+    <script src="/home/home.js?v=pv2" defer></script>
+    <script defer src="/home/dino.js?v=run2"></script>
 </head>
 <body>
     <header>
-        <a class="brand" href="/pages/home/">hyper.</a>
+        <a class="brand" href="/home/">hyper.</a>
+        <a href="/HappyNewYear/" style="color:#ffeb99;font-weight:800">✦ 跨年烟花</a>
         <details class="account">
             <summary id="usernameDisplay">登录 / 注册</summary>
             <div class="menu">
-                <a href="/pages/login/" id="loginItem">登录</a>
-                <a href="/pages/login/register.html" id="registerItem">注册</a>
-                <a href="/pages/admin/" id="adminItem" hidden>管理后台</a>
+                <a href="/login/" id="loginItem">登录</a>
+                <a href="/login/register.html" id="registerItem">注册</a>
+                <a href="/admin/" id="adminItem" hidden>管理后台</a>
                 <button id="logoutItem" hidden>退出登录</button>
             </div>
         </details>
     </header>
     <main>
         <nav id="categories" aria-label="内容分类">
-            <a href="/pages/travel/"><i class="folder"></i>旅行记录</a>
-            <a href="/pages/projects/"><i class="folder"></i>项目与竞赛</a>
-            <a href="/pages/study/"><i class="folder"></i>学习笔记</a>
-            <a href="/pages/diy/"><i class="folder"></i>装机记录</a>
-            <a href="/pages/games/"><i class="folder"></i>游戏空间</a>
-            <a href="/pages/YY往事/"><i class="folder"></i>YY 往事</a>
+            <a href="/travel/"><i class="folder"></i>旅行记录</a>
+            <a href="/projects/"><i class="folder"></i>项目与竞赛</a>
+            <a href="/study/"><i class="folder"></i>学习笔记</a>
+            <a href="/diy/"><i class="folder"></i>装机记录</a>
+            <a href="/games/"><i class="folder"></i>游戏空间</a>
+            <a href="/YY往事/"><i class="folder"></i>YY 往事</a>
         </nav>
         <nav class="apps" aria-label="桌面应用">
             <button data-app="dino"><img src="/media/pages/home/dino.svg" width="56" height="48" alt="">小恐龙</button>
-            <a href="/pages/talk/comment.html"><i class="mail"></i>留言板</a>
-            <a href="/pages/talk/ai-chat.html"><i class="bot"></i>AI 问答</a>
-            <a href="/pages/projects/web/#legacy-sites"><i class="disk"></i>旧版网站</a>
+            <a href="/talk/comment.html"><i class="mail"></i>留言板</a>
+            <a href="/talk/ai-chat.html"><i class="bot"></i>AI 问答</a>
+            <a href="/projects/web/#legacy-sites"><i class="disk"></i>旧版网站</a>
         </nav>
         <section class="window" hidden aria-labelledby="title">
             <div class="bar">
@@ -50,7 +51,7 @@
                 <h1>Hi, Hyper!</h1>
                 <p>我是 Hyper，在重庆大学读计算机。<br>这里装着我做的机器人、写的代码和走过的路。</p>
                 <div class="links">
-                    <a class="raised yellow" href="/pages/resume/">个人简介　↗</a>
+                    <a class="raised yellow" href="/resume/">个人简介　↗</a>
                     <a href="https://github.com/hyper152/hyper-s-website">GitHub</a>
                     <a href="https://space.bilibili.com/1689598128">B 站</a>
                     <a href="mailto:lhyperl@qq.com">邮箱</a>
@@ -60,14 +61,16 @@
     </main>
             <div id="game">
                 <div class="scores"><span>得分 <b id="score">00000</b></span><span>本机最高 <b id="best">00000</b></span><button id="ranking" class="raised yellow">积分榜 ↗</button></div>
-                <canvas width="560" height="180" tabindex="0" aria-label="小恐龙跳跃避开水晶，空格或触屏，轻按低跳，长按高跳"></canvas>
+                <div id="climate" aria-hidden="true"></div><canvas width="560" height="180" tabindex="0" aria-label="小恐龙跳跃避开水晶，空格轻按低跳、长按高跳，向下键下蹲或速降，手机左侧下蹲右侧跳跃"></canvas>
+                <div class="touch-help" aria-hidden="true">↓ 下蹲 / 速降<span>↑ 按住高跳</span></div>
                 <div class="game-actions">
                     <button class="raised yellow" id="play">开跑</button>
                     <span id="hint" aria-live="polite">空格或触屏 · 轻按低跳，长按高跳</span>
                 </div>
             </div>
     <dialog id="board">
-        <div class="bar">小恐龙 · 积分榜 全部成绩 <button class="raised" aria-label="关闭积分榜" onclick="this.closest('dialog').close()">×</button></div>
+        <div class="bar">小恐龙 · 积分榜 <button class="raised" aria-label="关闭积分榜" onclick="this.closest('dialog').close()">×</button></div>
+        <div class="modes"><button class="raised yellow" data-mode="challenge">挑战榜</button><button class="raised" data-mode="classic">历史榜</button></div>
         <ol></ol><p></p>
     </dialog>
     <footer>
@@ -77,14 +80,14 @@
                 <strong>Hyper OS</strong>
                 <button data-app="about">关于我.txt</button>
                 <button data-app="dino">小恐龙.exe</button>
-                <a href="/pages/visit/">访问分析</a>
-                <a href="/pages/projects/web/hyper152.love/">旧版互动爱心</a>
+                <a href="/visit/">访问分析</a>
+                <a href="/projects/web/hyper152.love/">旧版互动爱心</a>
                 <a href="mailto:lhyperl@qq.com">联系我</a>
             </div>
         </details>
         <button class="raised" id="task" data-app="about" aria-pressed="false">关于我.txt</button>
         <div class="visits" aria-live="polite">
-            <a href="/pages/visit/">总访问 <b id="heroVisitNumber">加载中…</b><span id="heroVisitUnit" hidden> 次</span></a>
+            <a href="/visit/">总访问 <b id="heroVisitNumber">加载中…</b><span id="heroVisitUnit" hidden> 次</span></a>
             <button id="retryVisitCount" hidden>重试</button>
         </div>
         <time></time>

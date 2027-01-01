@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#c2b4ff">
   <meta name="description" content="2026 年春季数学建模项目记录：共享停车位资源调配，从静态匹配、时间窗约束到在线贪心与供需分析。">
   <title>共享停车 · 资源调配的数学建模 | hyper</title>
-  <link rel="stylesheet" href="/pages/_shared/site-theme.css?v=os2">
+  <link rel="stylesheet" href="/_shared/site-theme.css?v=os2">
   <link rel="stylesheet" href="parking.css?v=20261023-final">
   <script src="parking.js?v=20261023-final" defer></script>
-<script defer src="/pages/_shared/page-navigation.js?v=os1"></script>
+<script defer src="/_shared/page-navigation.js?v=os1"></script>
 </head>
 <body class="parking-page" data-site-theme="garden" data-page-kind="project">
-        <nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/projects/" data-page-back>← 返回上一页</a><a href="/pages/home/">⌂ 首页</a></nav>
+        <nav class="page-controls" aria-label="页面快捷导航"><a href="/projects/" data-page-back>← 返回上一页</a><a href="/home/">⌂ 首页</a></nav>
   <a class="parking-skip" href="#parking-overview">跳至项目正文</a>
   <div class="parking-shell">
-    <header class="parking-topbar"><a class="parking-brand" href="/pages/home/">HYPER<span> / </span>PROJECT NOTES</a><nav aria-label="页面导航"><a href="/pages/projects/">项目目录</a><a href="/pages/study/math-toolkit/">数学工具箱 <span aria-hidden="true">↗</span></a></nav></header>
+    <header class="parking-topbar"><a class="parking-brand" href="/home/">HYPER<span> / </span>PROJECT NOTES</a><nav aria-label="页面导航"><a href="/projects/">项目目录</a><a href="/study/math-toolkit/">数学工具箱 <span aria-hidden="true">↗</span></a></nav></header>
     <main>
       <section class="parking-intro" aria-labelledby="parking-title"><div><p class="parking-eyebrow">MATHEMATICAL MODELING / SPRING 2026</p><h1 id="parking-title">把空闲车位，<br>交给<em>合适的需求。</em></h1><p class="parking-lead">共享停车位资源调配：从空间上的“离得近”，走向时间上的“停得下”。用四个递进问题，记录一次建模、求解与结果分析。</p><div class="parking-tags"><span>数学建模春季赛 · B 题</span><span>Python</span><span>贪心匹配</span></div><a class="parking-button" href="#parking-route">阅读建模路线 <span aria-hidden="true">↓</span></a></div>
         <div class="parking-sketch"><div class="parking-sketch-label"><span>SPACE × TIME</span><span>调配关系示意</span></div><svg viewBox="0 0 470 320" role="img" aria-labelledby="parking-sketch-title"><title id="parking-sketch-title">停车用户与共享车位之间，经过距离和时间条件筛选后的匹配关系示意</title><defs><pattern id="parking-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#c6cdba"/></pattern></defs><rect width="470" height="320" fill="url(#parking-grid)"/><path d="M40 257H155V58H430M155 152H338V275" fill="none" stroke="#d0d5c5" stroke-width="29"/><path d="M40 257H155V58H430M155 152H338V275" fill="none" stroke="#f4f5ed" stroke-width="1.5" stroke-dasharray="5 7"/><path d="M72 106Q105 126 110 159T107 219M218 224Q238 198 266 198T335 226" fill="none" stroke="#70825d" stroke-width="1.5" stroke-dasharray="4 5"/><g fill="#203b32"><rect x="56" y="57" width="65" height="53"/><rect x="305" y="225" width="65" height="53"/></g><rect x="257" y="44" width="65" height="53" fill="#b5bea2"/><g font-family="Georgia,serif" font-size="28" fill="#f5f4ef" text-anchor="middle"><text x="88" y="94">P</text><text x="289" y="81">P</text><text x="337" y="262">P</text></g><g fill="#809067" stroke="#f5f4ef" stroke-width="5"><circle cx="106" cy="213" r="12"/><circle cx="219" cy="226" r="12"/></g><g fill="#607252" font-family="Georgia,serif" font-size="12"><text x="55" y="41">s₁ / 08:00–12:00</text><text x="260" y="29">s₂ / 14:00–18:00</text><text x="302" y="302">s₃ / 09:00–17:00</text><text x="57" y="234">request A</text><text x="205" y="254">request B</text></g></svg><div class="parking-sketch-foot"><span>距离可达</span><span>时段兼容</span><span>无预约冲突</span></div></div>
@@ -41,7 +41,7 @@
       <section class="parking-section parking-reflection"><div><p class="parking-eyebrow">05 / WHAT I TAKE FORWARD</p><h2>下一步，验证得更扎实。</h2><p>模型让问题可计算，验证决定结论能走多远。</p></div><div class="parking-next"><article><span>01</span><div><h3>建立更强的离线基线</h3><p>在小规模数据上用整数规划或精确匹配求最优解，量化贪心的差距，避免把“与另一策略相同”写成“全局最优”。</p></div></article><article><span>02</span><div><h3>把时间不确定性纳入验证</h3><p>围绕迟到、提前到达和预约取消设计扰动场景，统一随机种子、重复次数与图文统计口径。</p></div></article><article><span>03</span><div><h3>统一指标与真实约束</h3><p>分别报告服务请求数、独立车位使用数和时长占用率；再考虑道路距离、运营价格与更真实的供给时段。</p></div></article></div></section>
       <section class="parking-source"><span>PROJECT SOURCE NOTE</span><p>基于本地「2026 数学建模春季赛 B 题」的 <code>paper.tex</code>、四问 Python 实现及原始结果图整理。页面呈现项目方法与已有实验记录，不代表实际城市运营效果。图表为项目目录中的既有输出。</p></section>
     </main>
-    <footer class="parking-footer"><a href="/pages/projects/">← 返回项目目录</a><span>HYPER / SHARED PARKING · SPRING 2026</span><a href="/pages/study/math-toolkit/">数学复习工具箱 ↗</a></footer>
+    <footer class="parking-footer"><a href="/projects/">← 返回项目目录</a><span>HYPER / SHARED PARKING · SPRING 2026</span><a href="/study/math-toolkit/">数学复习工具箱 ↗</a></footer>
   </div>
   <dialog class="parking-lightbox" id="parking-lightbox" aria-label="项目图表大图"><button type="button" class="parking-lightbox-close" aria-label="关闭大图">关闭 ×</button><img alt=""><p></p></dialog>
 </body>

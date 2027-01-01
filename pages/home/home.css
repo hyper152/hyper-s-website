@@ -1,9 +1,10 @@
+html { -webkit-tap-highlight-color: transparent }
 * { box-sizing: border-box }
 :root { --ink:#201939; --cream:#fff9e9; --lilac:#c2b4ff; --yellow:#ffe074 }
 body {
     margin:0; color:var(--ink); font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
     min-height:100vh; min-height:100dvh;
-    display:grid; grid-template-rows:60px 1fr auto auto;
+    display:grid; grid-template-rows:56px 1fr auto auto;
     background:#493889 url(/media/pages/_shared/sunset.svg) center/100% 100% no-repeat;
 }
 a, button, summary { color:inherit; text-decoration:none; cursor:pointer; touch-action:manipulation }
@@ -125,7 +126,7 @@ canvas { display:block; width:100%; margin:10px 0 14px; image-rendering:pixelate
 #board p { margin:18px; font-size:14px }
 @media(min-width:901px){
     main { padding-block:0; position:relative }
-    nav { gap:clamp(0px,calc(13vh - 100px),24px) }
+    nav { gap:clamp(0px,calc(13vh - 109px),24px) }
     nav > * { padding:1px 0; gap:2px; font-size:13px }
     .window { z-index:2 }
 }
@@ -146,3 +147,47 @@ body::after { bottom:64px; top:auto; height:115px; background:url(/media/pages/h
 @keyframes drift { to { background-position-x:calc(var(--scroll,0px) - 480px) } }
 @keyframes stars { to { background-position-x:-132px } }
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none;background-position-x:0}}
+
+/* Challenge mode */
+#game canvas { touch-action:none }
+#game { padding-top:42px }
+#climate { position:absolute; top:11px; left:50%; transform:translateX(-50%); font:bold 14px Consolas,"Microsoft YaHei",sans-serif; white-space:nowrap }
+body { transition:background-color 2s; background-blend-mode:normal }
+body[data-sky] { background-blend-mode:multiply; background-color:#fff }
+body[data-sky=dusk] { background-color:#ffceaf }
+body[data-sky=night] { background-color:#6978cb }
+body[data-sky=meteor] { background-color:#8381d7 }
+body[data-sky=storm] { background-color:#77859e }
+body[data-sky=eclipse] { background-color:#ff677b }
+body:is([data-sky=meteor],[data-sky=storm])::before {
+    mask-image:linear-gradient(black 0%,#0009 55%,transparent 77%); background:linear-gradient(120deg,transparent 48.5%,#fff9 49%,transparent 49.5%) 0 0/380px 240px;
+    animation:shower 1.5s linear infinite
+}
+body[data-sky=storm]::before { background-size:39px 76px; animation-duration:.45s; opacity:.5 }
+@keyframes shower { to { background-position:-380px 480px } }
+body[data-sky=storm]::before { animation-name:rain }
+@keyframes rain { to { background-position:-39px 152px } }
+@media(prefers-reduced-motion:reduce){ body:is([data-sky=meteor],[data-sky=storm])::before { animation:none } }
+.touch-help { display:none }
+.modes { display:flex; gap:10px; padding:14px 18px 0 }
+#board li { align-items:center; gap:10px; padding:12px 8px }
+#board li b { white-space:nowrap }
+#board li small { display:block; margin-top:4px; font-size:12px; line-height:1.7 }
+@media(max-width:1020px){ #climate { display:none } }
+@media(pointer:coarse),(max-width:900px){
+    #game { padding-top:34px }
+    #game canvas { height:138px }
+    .touch-help { display:flex; position:absolute; pointer-events:none; bottom:3px; inset-inline:8%; justify-content:space-between; font:bold 12px sans-serif }
+    .touch-help span { margin-left:auto }
+}
+
+@media(min-width:901px) and (max-height:815px) {
+    nav > * { padding:0; gap:0; font-size:12px }
+    nav i, nav img { transform:scale(.85); margin-block:-3px }
+    #game canvas { height:132px }
+    main { padding-block:0 }
+}
+@media(max-width:380px){
+    .scores,.game-actions { font-size:11px; gap:4px; padding:2px }
+    #game .raised { padding:3px 6px; font-size:12px }
+}

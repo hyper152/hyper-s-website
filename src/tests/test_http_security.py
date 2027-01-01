@@ -61,12 +61,12 @@ class StaticSecurityTests(unittest.TestCase):
                  '/main.py', '/private.css', '/%2egit/HEAD', '/.GIT/HEAD',
                  '/%252egit/HEAD', '/pages/../.git/HEAD', '/pages/%2e%2e/.git/HEAD',
                  '/pages%5c..%5c.git%5cHEAD', '/pages/.git/HEAD', '/pages/.env',
-                 '/pages/settings.py', '/pages/home/index.html::$DATA',
+                 '/pages/settings.py', '/home/index.html::$DATA',
                  '/.git/HEAD?download=1', '/static/../src/secret.py',
                  '/home/%2e%2e/.env', '/pages/list/server.log', '/pages/list/web.config',
                  '/pages/list/backup.sql', '/pages/list/config.ini', '/pages/list/test.cgi',
-                 '/pages/NUL.txt', '/pages/home/index.html%00', '/pages//home/index.html',
-                 '/pages/home/index.html%3fsecret', '/pages/home/index.html%7f']
+                 '/pages/NUL.txt', '/home/index.html%00', '/pages//home/index.html',
+                 '/home/index.html%3fsecret', '/home/index.html%7f']
         for method in ('GET', 'HEAD', 'POST'):
             for path in paths:
                 with self.subTest(method=method, path=path):
@@ -76,12 +76,13 @@ class StaticSecurityTests(unittest.TestCase):
 
     def test_public_files_and_redirect(self):
         for method in ('GET', 'HEAD'):
-            for path in ('/pages/home/', '/static/home.css', '/media/photo.webp', '/robots.txt'):
+            for path in ('/home/', '/static/home.css', '/media/photo.webp', '/robots.txt'):
                 with self.subTest(method=method, path=path):
                     status, body = self.request(path, method)
                     self.assertEqual(status, 200)
                     self.assertEqual(body, b'fixture' if method == 'GET' else b'')
             self.assertEqual(self.request('/', method)[0], 301)
+            self.assertEqual(self.request('/pages/home/', method)[0], 302)
 
     def test_listing_hides_private_files(self):
         status, body = self.request('/pages/list/?q=%3Cscript%3Ealert(1)%3C/script%3E')
@@ -99,7 +100,7 @@ class StaticSecurityTests(unittest.TestCase):
     def test_unsupported_methods_and_writes_to_static_files(self):
         for method in ('PUT', 'PATCH', 'TRACE', 'CONNECT', 'OPTIONS', 'POST', 'DELETE'):
             with self.subTest(method=method):
-                self.assertEqual(405, self.request('/pages/home/index.html', method)[0])
+                self.assertEqual(405, self.request('/home/index.html', method)[0])
 
     def test_rejects_ambiguous_and_oversized_request_bodies(self):
         cases = [
@@ -148,10 +149,10 @@ class StaticSecurityTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)['data']['total_visits'], 12345)
         for method in ('GET', 'HEAD'):
-            status, body = self.chunked_request('/pages/home/', method, b'0\r\n\r\n')
+            status, body = self.chunked_request('/home/', method, b'0\r\n\r\n')
             self.assertEqual(status, 200)
             self.assertEqual(body, b'fixture' if method == 'GET' else b'')
-            status, _ = self.chunked_request('/pages/home/', method, b'1\r\nx\r\n0\r\n\r\n')
+            status, _ = self.chunked_request('/home/', method, b'1\r\nx\r\n0\r\n\r\n')
             self.assertEqual(status, 400)
 
     def test_chunked_api_body_is_decoded_before_flask(self):
@@ -259,7 +260,7 @@ class StaticSecurityTests(unittest.TestCase):
         logged = threading.Event()
         with patch.object(main, 'AUTH_AVAILABLE', False), \
              patch.object(main, 'query_ip_city', return_value='test'), \
-             patch.object(main, 'count_visit', return_value=1) as counter, \
+             patch.object(main, 'get_total_visits', return_value=1) as counter, \
              patch.object(main.VisitorManager, 'add_record') as records, \
              patch.object(main.logger, 'handle', side_effect=lambda record: logged.set()) as log:
             for path in ('/static/home.css?v=123', '/media/photo.webp?download=1',
@@ -269,14 +270,28 @@ class StaticSecurityTests(unittest.TestCase):
             records.assert_not_called()
             log.assert_not_called()
             self.assertFalse(main.BeautifulDirectoryHandler.ip_request_cache)
-            self.assertEqual(200, self.request('/pages/home/?token=secret')[0])
+            self.assertEqual(200, self.request('/home/?token=secret')[0])
             self.assertTrue(logged.wait(3), 'Page accounting must complete after the response')
-            self.assertEqual('/pages/home/', records.call_args.args[0]['path'])
+            records.assert_not_called()
             self.assertEqual(1, counter.call_count)
             self.assertEqual(1, len(main.BeautifulDirectoryHandler.ip_request_cache['127.0.0.1']))
             self.assertEqual(1, log.call_count)
             self.assertNotIn('token=secret', log.call_args.args[0].msg)
         self.guard.start()
+
+    def test_cdn_visit(self):
+        from src.storage import Store
+        store = Store(self.root / 'test.db')
+        (self.root / 'pages/home/index.html').write_text('<head></head>')
+        self.assertIn(b'/_shared/visit.js', self.request('/home/')[1])
+        with patch.object(main, 'get_store', return_value=store), patch.object(main, 'query_ip_city', return_value='test'):
+            for expected in (True, False):
+                conn = http.client.HTTPConnection(*self.server.server_address, timeout=4)
+                conn.request('POST', '/api/visit', json.dumps(dict(path='/home/',
+                             event_id='50b61ba8-cd40-4bb6-8741-962357fdd96e')), {'Content-Type':'application/json'})
+                self.assertEqual(json.loads(conn.getresponse().read()), dict(count=1, added=expected))
+                conn.close()
+            self.assertEqual(store.count_visits(), 1)
 
     def test_symlink_escape(self):
         link = self.root / 'pages' / 'leak'

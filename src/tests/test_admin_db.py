@@ -71,10 +71,10 @@ class AdminTests(unittest.TestCase):
                     result = self.request('/api/admin/tables', token, method)
                     self.assertEqual(result[0], status)
                     self.assertNotIn(b'password-hidden', result[2])
-            page_status = self.request('/pages/admin/', token)[0]
+            page_status = self.request('/admin/', token)[0]
             self.assertEqual(page_status, 302 if status == 401 else 403)
-        self.assertEqual(self.request('/pages/admin/', 'owner-token')[0], 200)
-        self.assertEqual(self.request('/pages/admin/', 'owner-token', 'HEAD')[0], 200)
+        self.assertEqual(self.request('/admin/', 'owner-token')[0], 200)
+        self.assertEqual(self.request('/admin/', 'owner-token', 'HEAD')[0], 200)
         response = self.request('/api/admin/tables', 'owner-token')
         self.assertEqual(response[0], 200)
         self.assertEqual(response[1]['Cache-Control'], 'no-store')

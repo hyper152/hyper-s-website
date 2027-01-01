@@ -93,6 +93,50 @@ class StorageTests(unittest.TestCase):
                 db.execute('INSERT INTO users VALUES (?,?,?,?)',
                            ('raw@example.invalid', ' hyper ', 'test', '{"username":"hyper"}'))
 
+    def test_newyear_board(self):
+        from src import message_board
+        client = message_board.app.test_client()
+        add = '/api/newyear/add'
+        listing = '/api/newyear/list'
+        with patch.object(message_board, 'newyear_board', return_value=2027):
+            for data in ({'content': ' '}, {'nickname': '游客甲', 'content': '字'*501},
+                         {'content': '你好'}, {'content': 1}):
+                self.assertEqual(client.post(add, json=data).json['code'], 400)
+            result = client.post(add, json={'nickname': '游客甲', 'content': '新年快乐', 'newyear': 2028})
+            self.assertEqual(result.json['code'], 200)
+            row, = client.get(listing).json['data']
+            self.assertEqual(row['content'], '新年快乐')
+            cursor = listing + '?after=' + row['id']
+            self.assertEqual(client.get(cursor).json['data'], [])
+            client.post(add, json={'nickname': '游客乙', 'content': '万事如意'})
+            update = client.get(cursor).json
+            self.assertTrue(update['delta'])
+            self.assertEqual([m['content'] for m in update['data']], ['万事如意'])
+            self.assertTrue(row['is_guest'])
+            self.assertNotIn('ip', row)
+            self.assertEqual(client.get('/api/talk/list').json['data'], [])
+        with patch.object(message_board, 'newyear_board', return_value=2028):
+            self.assertEqual(client.get(listing).json['data'], [])
+
+    def test_newyear_midnight_and_signed_author(self):
+        from src import message_board
+        from datetime import datetime
+        for stamp, year in [('2026-12-31T23:59:59+08:00', 2027),
+                            ('2027-01-01T00:00:00+08:00', 2027),
+                            ('2027-01-02T00:00:00+08:00', 2028)]:
+            with patch.object(message_board.time, 'time', return_value=datetime.fromisoformat(stamp).timestamp()):
+                self.assertEqual(message_board.newyear_board(), year)
+        self.write_legacy()
+        migrate(self.root, self.db)
+        client = message_board.app.test_client()
+        result = client.post('/api/newyear/add', headers={'Authorization': 'Session original-token'},
+                             json={'nickname': '任意昵称', 'content': '新年快乐'})
+        self.assertEqual(result.json['code'], 200)
+        row, = client.get('/api/newyear/list').json['data']
+        self.assertEqual(row['username'], '测试用户')
+        self.assertFalse(row['is_guest'])
+        self.assertEqual(len(client.get('/api/talk/list').json['data']), 2)
+
     def test_login_sessions_message_and_ai_routes(self):
         self.write_legacy()
         migrate(self.root, self.db)

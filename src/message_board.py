@@ -375,6 +375,9 @@ def dino_ranking():
     import secrets
 
     writing = request.method == "POST"
+    # Older clients keep their original scoreboard.
+    challenge = request.args.get("mode") == "challenge"
+    table = "dino_challenge" if challenge else "dino_scores"
     token = request.cookies.get("session_id") or request.headers.get("Authorization", "").removeprefix("Session ")
     user = get_current_user(token) if token else {}
     email = user.get("email")
@@ -387,32 +390,48 @@ def dino_ranking():
                 return jsonify(error="无效请求"), 400
             if data.get("action") == "start":
                 token = secrets.token_urlsafe(20)
-                db.execute("""INSERT INTO dino_scores(email,run,started) VALUES(?,?,?)
+                db.execute(f"""INSERT INTO {table}(email,run,started) VALUES(?,?,?)
                     ON CONFLICT(email) DO UPDATE SET run=excluded.run, started=excluded.started""",
                     (email, token, time.time()))
-                return jsonify(run=token)
+                return jsonify(run=token, challenge=challenge)
             score = data.get("score")
             token = data.get("run")
             if type(score) is not int or score <= 0 or not isinstance(token, str):
                 return jsonify(error="无效积分"), 400
-            row = db.execute("SELECT started FROM dino_scores WHERE email=? AND run=?",
+            row = db.execute(f"SELECT started FROM {table} WHERE email=? AND run=?",
                              (email, token)).fetchone()
             # Maximum speed is 490 pixels/s, with ten pixels per point.
             if not row or score > 49 * min(time.time() - row[0] + 2, 86400):
                 return jsonify(error="本局无效"), 409
-            db.execute("UPDATE dino_scores SET best=max(best,?),run=NULL WHERE email=?",
-                       (score, email))
-        rows = db.execute("""SELECT u.username, d.best, d.email=?,
-                rank() OVER (ORDER BY d.best DESC) FROM dino_scores d
+            if challenge:
+                cleared, elapsed = data.get("cleared"), data.get("elapsed")
+                if (type(cleared) is not int or type(elapsed) is not int
+                        or not 0 <= cleared <= score // 8 + 2
+                        or not score // 49 <= elapsed <= min(score / 22 + 1, time.time() - row[0] + 2)):
+                    return jsonify(error="本局统计无效"), 400
+                db.execute("""UPDATE dino_challenge SET best=max(best,?),run=NULL,
+                              games=games+1,cleared=cleared+?,longest=max(longest,?)
+                              WHERE email=?""", (score, cleared, elapsed, email))
+                db.execute("""UPDATE dino_challenge SET peak=min(coalesce(peak,2147483647),
+                              1+(SELECT count(*) FROM dino_challenge other JOIN users u
+                              ON other.email=u.email WHERE other.best>dino_challenge.best))
+                              WHERE email=?""", (email,))
+            else:
+                db.execute("UPDATE dino_scores SET best=max(best,?),run=NULL WHERE email=?", (score, email))
+        stats = "d.games,d.cleared,d.longest,d.peak" if challenge else "NULL,NULL,NULL,NULL"
+        rows = db.execute(f"""SELECT u.username, d.best, d.email=?,
+                rank() OVER (ORDER BY d.best DESC),{stats} FROM {table} d
                 JOIN users u ON u.email=d.email WHERE d.best>0
                 ORDER BY d.best DESC,u.username""", (email,))
         top, mine = [], None
-        for name, points, own, rank in rows:
+        for name, points, own, rank, games, cleared, longest, peak in rows:
             entry = dict(name=name or "玩家", points=points, rank=rank)
+            if challenge:
+                entry.update(games=games, cleared=cleared, longest=longest, peak=peak)
             top.append(entry)
             if own:
                 mine = entry
-        response = jsonify(top=top, mine=mine, logged=bool(email))
+        response = jsonify(top=top, mine=mine, logged=bool(email), challenge=challenge)
         response.headers["Cache-Control"] = "private, no-store"
         return response
 
@@ -463,20 +482,35 @@ def logout():
         logger.error(f"退出登录异常：{e}")
         return jsonify({"code": 500, "msg": "服务器内部错误"})
 
+def newyear_board():
+    now = time.gmtime(time.time() + 8 * 3600)
+    return now.tm_year if (now.tm_mon, now.tm_mday) == (1, 1) else now.tm_year + 1
+
+
+@app.get("/api/newyear/list")
 @app.route("/api/talk/list", methods=["GET"])
 def get_message_list():
     """获取留言列表"""
     try:
-        messages = load_messages()
+        year = newyear_board() if request.path == '/api/newyear/list' else None
+        messages = [m for m in load_messages() if m.get('newyear') == year]
         # IP 与补录证据仅在管理后台查看，公共留言列表沿用公开字段。
         public_fields = ('id', 'username', 'content', 'create_time', 'create_time_str', 'is_guest')
         messages = [{key: message[key] for key in public_fields if key in message} for message in messages]
         messages.sort(key=lambda x: x.get("create_time", 0), reverse=True)
+        if year:
+            after = request.args.get('after')
+            if after:
+                for index, message in enumerate(messages):
+                    if message.get('id') == after:
+                        return jsonify(code=200, year=year, data=messages[:index], delta=True)
+            return jsonify(code=200, year=year, data=messages)
         return jsonify({"code": 200, "msg": "获取成功", "data": messages})
     except Exception as e:
         logger.error(f"获取留言列表异常：{e}")
         return jsonify({"code": 500, "msg": "服务器内部错误"})
 
+@app.post("/api/newyear/add")
 @app.route("/api/talk/add", methods=["POST"])
 def add_message():
     """
@@ -487,6 +521,9 @@ def add_message():
     try:
         session_id = get_session_id_from_request()
         data = request.get_json(silent=True) or {}
+        if (not isinstance(data, dict) or not isinstance(data.get('content', ''), str)
+                or not isinstance(data.get('nickname', ''), str)):
+            return jsonify(code=400, msg="留言格式有误")
         content = data.get("content", "").strip()
         
         if not content:
@@ -530,6 +567,8 @@ def add_message():
             message['ip'] = None
             message['ip_source'] = 'unavailable'
         
+        if request.path == '/api/newyear/add':
+            message['newyear'] = newyear_board()
         get_store().append('messages', message)
         return jsonify({"code": 200, "msg": "留言成功"})
 

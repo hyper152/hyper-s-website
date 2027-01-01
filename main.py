@@ -12,6 +12,10 @@
 ✅ 页面及接口访问记录保存到 site.db / visits（线程安全）
 """
 import socket
+import re
+import io
+import uuid
+import ipaddress
 import ssl
 import sys
 import os
@@ -34,7 +38,7 @@ from src.storage import get_store
 from src.admin_db import is_admin, overview as admin_overview, browse as admin_browse
 from src.http_body import RequestBodyError, read_chunked_body
 
-# 访问分析页面（/pages/visit/）数据接口：访客 IP 属于隐私数据，默认仅登录账号可见。
+# 访问分析页面（/visit/）数据接口：访客 IP 属于隐私数据，默认仅登录账号可见。
 VISIT_STATS_REQUIRE_LOGIN = True
 # 留空表示任意已登录账号；填写则只允许名单内的账号（小写）。
 VISIT_STATS_ALLOWED_USERS = set()
@@ -145,21 +149,21 @@ class Config:
 
     # Relocated page assets: keep cached HTML and old links working.
     LEGACY_ASSET_PATHS = {
-        '/static/css/home.css': '/pages/home/home.css',
-        '/static/js/home.js': '/pages/home/home.js',
-        '/static/css/resume.css': '/pages/resume/resume.css',
-        '/static/css/ai-chat.css': '/pages/talk/ai-chat.css',
-        '/static/js/ai-log.js': '/pages/talk/ai-log.js',
-        '/static/js/auth.js': '/pages/login/auth.js',
-        '/static/js/auth-interceptor.js': '/pages/login/auth-interceptor.js',
-        '/static/css/hardware-article.css': '/pages/diy/hardware-article.css',
-        '/static/travel/journal.css': '/pages/travel/journal.css',
-        '/static/travel/journal.js': '/pages/travel/journal.js',
-        '/static/css/visit-stats.css': '/pages/visit/visit-stats.css',
-        '/static/js/visit-stats.js': '/pages/visit/visit-stats.js',
-        '/static/css/category.css': '/pages/_shared/category.css',
-        '/static/css/site-theme.css': '/pages/_shared/site-theme.css',
-        '/static/js/page-navigation.js': '/pages/_shared/page-navigation.js',
+        '/static/css/home.css': '/home/home.css',
+        '/static/js/home.js': '/home/home.js',
+        '/static/css/resume.css': '/resume/resume.css',
+        '/static/css/ai-chat.css': '/talk/ai-chat.css',
+        '/static/js/ai-log.js': '/talk/ai-log.js',
+        '/static/js/auth.js': '/login/auth.js',
+        '/static/js/auth-interceptor.js': '/login/auth-interceptor.js',
+        '/static/css/hardware-article.css': '/diy/hardware-article.css',
+        '/static/travel/journal.css': '/travel/journal.css',
+        '/static/travel/journal.js': '/travel/journal.js',
+        '/static/css/visit-stats.css': '/visit/visit-stats.css',
+        '/static/js/visit-stats.js': '/visit/visit-stats.js',
+        '/static/css/category.css': '/_shared/category.css',
+        '/static/css/site-theme.css': '/_shared/site-theme.css',
+        '/static/js/page-navigation.js': '/_shared/page-navigation.js',
     }
 
     # 不记录日志的静态资源扩展名（图片、视频、CSS、JS等）
@@ -349,6 +353,7 @@ def should_skip_log(path):
 
 # ===================== HTTP 处理器 =====================
 class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
+    extensions_map = {**CGIHTTPRequestHandler.extensions_map, '.webp': 'image/webp'}
     ip_request_cache = defaultdict(list)
 
     def __init__(self, *args, **kwargs):
@@ -377,7 +382,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             return False
         self._security_blocked = False
         try:
-            normalized = self._safe_url_path(self.path)
+            normalized = self._page_path(self.path)
         except (ValueError, UnicodeError):
             return self._reject_request(403, '不安全的路径编码或路径穿越')
         if self.is_protected_path(self.path):
@@ -389,14 +394,14 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         if self.command in ('POST', 'DELETE') and not normalized.startswith('/api/'):
             return self._reject_request(405, '只允许接口路由接收写入请求')
 
-        admin_page = normalized == '/pages/admin' or normalized.startswith('/pages/admin/')
+        admin_page = normalized.lower().split('/')[:3] == ['', 'pages', 'admin']
         admin_api = normalized == '/api/admin' or normalized.startswith('/api/admin/')
         if admin_page or admin_api:
             user = get_user_info_from_request(self)
             if not is_admin(user):
                 if admin_page and not user and self.command in ('GET', 'HEAD'):
                     self.send_response(302)
-                    self.send_header('Location', '/pages/login/index.html?redirect=' + quote(self.path, safe=''))
+                    self.send_header('Location', '/login/index.html?redirect=' + quote(self.path, safe=''))
                     self.send_header('Cache-Control', 'no-store')
                     self.end_headers()
                 elif admin_api:
@@ -512,10 +517,24 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             raise ValueError('Unsafe path')
         return '/'.join(parts)
 
+    PAGE_ROOTS = frozenset(('home', 'login', 'admin', 'talk', 'visit', 'projects',
+                            'travel', 'study', 'resume', 'games', 'diy', 'YY往事',
+                            'HappyNewYear', '_shared', 'devlog'))
+
+    @classmethod
+    def _page_path(cls, path):
+        normalized = cls._safe_url_path(path)
+        if normalized.split('/')[1] in cls.PAGE_ROOTS:
+            return '/pages' + normalized
+        return normalized
+
+    def translate_path(self, path):
+        return super().translate_path(quote(self._page_path(path)))
+
     def is_protected_path(self, path):
         """Only public trees may resolve to files, including symlink targets."""
         try:
-            normalized = self._safe_url_path(path)
+            normalized = self._page_path(path)
             root = os.path.realpath(self.directory)
             local = os.path.realpath(self.translate_path(path))
             if os.path.commonpath([local, root]) != root:
@@ -556,7 +575,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         if not self.is_allowed_path(self.path):
             self.send_error(404, 'Not Found')
             return None
-        normalized = self._safe_url_path(self.path)
+        normalized = self._page_path(self.path)
         asset_location = Config.LEGACY_ASSET_PATHS.get(normalized)
         # Preserve old article, stylesheet and bookmark URLs after media migration.
         if normalized.startswith('/pages/') and normalized.lower().endswith(('.webp', '.png', '.svg', '.pdf')):
@@ -575,14 +594,14 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             self.end_headers()
             return None
         for old_prefix, new_prefix in (
-            ('/pages/devlog/personal-blog/', '/pages/projects/web/'),
-            ('/pages/projects/personal-blog/', '/pages/projects/web/'),
+            ('/pages/devlog/personal-blog/', '/projects/web/'),
+            ('/pages/projects/personal-blog/', '/projects/web/'),
             ('/media/pages/devlog/personal-blog/', '/media/pages/projects/web/'),
             ('/media/pages/projects/personal-blog/', '/media/pages/projects/web/'),
             ('/media/pages/devlog/', '/media/pages/projects/'),
             ('/media/resume/', '/media/pages/resume/'),
             ('/media/home/', '/media/pages/home/'),
-            ('/pages/devlog/', '/pages/projects/'),
+            ('/pages/devlog/', '/projects/'),
         ):
             if normalized == old_prefix.rstrip('/'):
                 suffix = ''
@@ -598,20 +617,52 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             self.send_header('Location', location)
             self.end_headers()
             return None
+        original = self._safe_url_path(self.path)
+        if original.startswith('/pages/') and original.split('/')[2] in self.PAGE_ROOTS:
+            target = original[len('/pages'):]
+            query = urlparse(self.path).query
+            self.send_response(302)
+            self.send_header('Location', quote(target) + ('?' + query if query else ''))
+            self.end_headers()
+            return None
         if normalized == '/':
             self.send_response(301)
-            self.send_header('Location', '/pages/home/')
+            self.send_header('Location', '/home/')
             self.end_headers()
             return None
         if normalized.startswith(('/api/', '/home', '/talk')) or normalized == '/visit-count':
             self.send_error(404, 'Not Found')
             return None
+        local = self.translate_path(self.path)
+        if os.path.isdir(local) and normalized.endswith('/'):
+            for name in ('index.html', 'index.htm'):
+                if os.path.isfile(os.path.join(local, name)):
+                    if self.is_protected_path(urlparse(self.path).path + name):
+                        self.send_error(403)
+                        return None
+                    local = os.path.join(local, name)
+                    break
+        if normalized.startswith('/pages/') and local.lower().endswith(('.html', '.htm')) and os.path.isfile(local):
+            with open(local, 'rb') as source:
+                body = self._tracked_html(source.read())
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            if normalized.lower().startswith('/pages/admin/'):
+                self.send_header('Cache-Control', 'private, no-store')
+            self.end_headers()
+            return io.BytesIO(body)
         return super().send_head()
+
+    @staticmethod
+    def _tracked_html(body):
+        return re.sub(br'<head\b[^>]*>', br'\g<0><script defer src="/_shared/visit.js?v=1"></script>',
+                      body, count=1, flags=re.I)
 
     def is_allowed_path(self, path):
         """Match complete routes or directory boundaries, never '/' as a prefix."""
         try:
-            normalized = self._safe_url_path(path)
+            normalized = self._page_path(path)
         except (ValueError, UnicodeError):
             return False
         return any(normalized == allowed or
@@ -768,6 +819,8 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             # 使用解析后的 path，避免查询参数导致扩展名判断失效。
             path_only = urlparse(request_path).path
             path_lower = path_only.lower()
+            if path_only == '/api/visit':
+                return
             is_api_request = path_lower == '/api' or path_lower.startswith('/api/')
             is_static_request = should_skip_log(request_path)
             is_page_visit = request_method == 'GET' and not is_api_request and not is_static_request
@@ -792,42 +845,9 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
                 except Exception as e:
                     logger.debug(f"获取用户信息失败: {e}")
 
-            # 计数访问
-            is_static = any(path_lower.endswith(ext) for ext in Config.EXCLUDE_STATIC_EXT)
-            is_exclude_path = any(request_path.startswith(path) for path in Config.EXCLUDE_COUNT_PATHS)
+            # HTTP 请求只写运行日志，浏览量由浏览器事件独立记录。
+            total_visits = get_total_visits()
 
-            if not is_static and not is_exclude_path:
-                total_visits = count_visit()
-            else:
-                total_visits = get_total_visits()
-
-            # ========== 保存访问记录到 site.db / visits（线程安全） ==========
-            try:
-                # 解码路径为中文
-                decoded_request_path = decode_path(path_only)
-
-                # 构建访问记录
-                visit_record = {
-                    "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "ip": client_ip,
-                    "user": username if username else "游客",
-                    "path": decoded_request_path,  # 使用解码后的中文路径
-                    "method": request_method,
-                    "status": status_code
-                }
-
-                # 添加 User-Agent（如果存在）
-                if hasattr(self, 'headers') and self.headers:
-                    ua = self.headers.get('User-Agent', '')
-                    if ua:
-                        visit_record["user_agent"] = ua[:300]  # 限制长度
-
-                # 使用线程安全的 VisitorManager 保存
-                VisitorManager.add_record(visit_record)
-
-            except Exception as e:
-                logger.debug(f"保存访问记录失败: {e}")
-            # =============================================================
 
             # 根据路径选择emoji（使用解码后的路径判断）
             decoded_path_for_emoji = decode_path(request_path)
@@ -912,11 +932,11 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         .file i {{ color:#6a5acd }}
     </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/pages/_shared/site-theme.css?v=20260911-centered-navigation">
+<link rel="stylesheet" href="/_shared/site-theme.css?v=20260911-centered-navigation">
 </head>
 <body data-site-theme="garden" data-page-kind="directory">
-<nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
-<nav class="site-navigation" aria-label="全站导航"><a class="site-brand" href="/pages/home/"><img src="/media/pages/home/hyper.png" alt="" width="38" height="38"><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav>
+<nav class="page-controls" aria-label="页面快捷导航"><a href="/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
+<nav class="site-navigation" aria-label="全站导航"><a class="site-brand" href="/home/"><img src="/media/pages/home/hyper.png" alt="" width="38" height="38"><span>hyper.</span></a><div class="site-nav-links"><a href="/home/#categories">探索分类</a><a href="/resume/index.html">个人简介</a><a href="/talk/comment.html">留言板</a></div></nav>
 
     <div class="container">
         <h1>📂 目录列表: {path}</h1>
@@ -925,7 +945,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         <div class="items">{items}</div>
     </div>
 
-<script src="/pages/_shared/page-navigation.js?v=20260911-1" defer></script>
+<script src="/_shared/page-navigation.js?v=20260911-1" defer></script>
 </body>
 </html>
         """
@@ -934,12 +954,6 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         """处理GET请求"""
         parsed = urlparse(self.path)
         path = parsed.path
-
-        if path.startswith('/home/') and path not in ('/home/', '/home/index.html'):
-            self.send_response(302)
-            self.send_header('Location', '/pages' + path + ('?' + parsed.query if parsed.query else ''))
-            self.end_headers()
-            return
 
         # 路径白名单检查（防止扫描）
         if not self.is_allowed_path(path):
@@ -954,12 +968,12 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             return
 
         # 处理/talk路径，返回静态页面
-        if path in ('/talk', '/talk/', '/talk/comment.html', '/pages/talk', '/pages/talk/', '/pages/talk/comment.html'):
+        if path in ('/talk', '/talk/', '/talk/comment.html'):
             self._serve_talk_static_page()
             return
 
         # 处理 AI 聊天页面
-        if path in ('/talk/ai-chat.html', '/pages/talk/ai-chat.html'):
+        if path == '/talk/ai-chat.html':
             self._serve_ai_chat_page()
             return
 
@@ -973,7 +987,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             return
 
 
-        # 访问分析页面数据（/pages/visit/）
+        # 访问分析页面数据（/visit/）
         if path in ('/api/visit-stats', '/api/visit-stats/'):
             self._handle_visit_stats()
             return
@@ -987,9 +1001,9 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             return
 
         # 首页重定向
-        if path in ('', '/', '/home', '/home/', '/home/index.html', '/pages/home', '/pages/home/index.html'):
+        if path in ('', '/', '/home', '/home/index.html'):
             self.send_response(301)
-            self.send_header('Location', '/pages/home/' + ('?' + parsed.query if parsed.query else ''))
+            self.send_header('Location', '/home/' + ('?' + parsed.query if parsed.query else ''))
             self.end_headers()
             return
 
@@ -1003,6 +1017,8 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         """处理POST请求"""
         parsed = urlparse(self.path)
         path = parsed.path
+        if path == '/api/visit':
+            return self._report_visit()
 
         # 路径白名单检查（防止扫描）
         if not self.is_allowed_path(path):
@@ -1025,6 +1041,59 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             self._forward_to_flask()
             return
         super().do_POST()
+
+    def _report_visit(self):
+        size = int(self.headers.get('Content-Length', 0))
+        if not 0 < size <= 4096:
+            return self._send_json(413 if size else 400, {})
+        if self.headers.get_content_type() != 'application/json' or self.headers.get('Sec-Fetch-Site') == 'cross-site':
+            return self._send_json(403, {})
+        try:
+            raw = self._decoded_request_body
+            data = json.loads(raw if raw is not None else self.rfile.read(size))
+            event = uuid.UUID(str(data['event_id']))
+            path = data['path']
+            if event.version != 4 or not isinstance(path, str) or '?' in path or ';' in path:
+                raise ValueError
+            path.encode('utf-8')
+            page = self._page_path(path)
+            if page.startswith('/pages/'):
+                local = self.translate_path(path)
+                if (self.is_protected_path(path) or should_skip_log(path) or
+                        not (os.path.isdir(local) or
+                             (page.lower().endswith(('.html', '.htm')) and os.path.isfile(local)))):
+                    raise ValueError
+            elif page not in ('/talk', '/talk/', '/talk/comment.html', '/talk/ai-chat.html'):
+                raise ValueError
+            source = urlparse(str(data.get('referrer', '')))
+            origin = source.scheme + '://' + source.hostname if source.scheme in ('http','https') and source.hostname else ''
+            origin.encode('utf-8')
+        except (ValueError, TypeError, KeyError, RecursionError):
+            return self._send_json(400, {})
+        user = get_user_info_from_request(self) or {}
+        if page.lower().split('/')[:3] == ['', 'pages', 'admin'] and not is_admin(user):
+            return self._send_json(403, {})
+        ip = self.client_address[0]
+        if ip in ('127.0.0.1', '::1'):
+            with contextlib.suppress(ValueError):
+                ip = str(ipaddress.ip_address(self.headers.get('CF-Connecting-IP') or self.get_real_client_ip()))
+        received_at = datetime.now()
+        visit_time = received_at
+        created = data.get('created')
+        if isinstance(created, (int, float)) and not isinstance(created, bool):
+            with contextlib.suppress(ValueError, OverflowError, OSError):
+                candidate = datetime.fromtimestamp(created / 1000)
+                if -300 <= (received_at - candidate).total_seconds() <= 86400:
+                    visit_time = candidate
+        item = dict(event_id=str(event), time=visit_time.strftime('%Y-%m-%d %H:%M:%S'),
+                    ip=ip, user=user.get('username') or '游客', path=page.removeprefix('/pages'), method='GET',
+                    status=200, referrer=origin[:255], user_agent=self.headers.get('User-Agent', '')[:300])
+        total, added = get_store().record_pageview(item, Config.RATE_LIMIT)
+        if total is None:
+            return self._send_json(429, {})
+        self._send_json(200, {'count': total, 'added': added})
+        if added:
+            self._log_access('👁️', path, '200', '-', item['user'], 'VIEW', total, ip)
 
     def _send_json(self, status, payload):
         """发送 UTF-8 JSON 响应。"""
@@ -1096,7 +1165,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         self._send_json(200, payload)
 
     def _handle_visit_detail(self):
-        """单个 IP 的详细访问记录，仅 VISIT_DETAIL_ALLOWED_USERS 内的账号可见。"""
+        """按日期或单个 IP 查询详细访问记录，仅 VISIT_DETAIL_ALLOWED_USERS 内的账号可见。"""
         user = get_user_info_from_request(self)
         if not user:
             self._send_json(401, {'need_login': True, 'error': '请先登录后再查看详细记录'})
@@ -1114,6 +1183,20 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         except ValueError:
             limit, offset = 200, 0
         try:
+            if 'day' in query:
+                from src.analyze_visitor import build_day_detail
+                try:
+                    snapshot = int(query['snapshot'][0]) if 'snapshot' in query else None
+                    detail = build_day_detail(query['day'], limit, offset, snapshot,
+                                              ip=ip, summary=query.get('summary') == ['1'])
+                except (ValueError, OverflowError):
+                    self._send_json(400, {'error': '请检查日期和分页参数，最多选择 366 天'})
+                    return
+                if detail is None:
+                    self._send_json(400, {'error': 'IP 地址无效'})
+                    return
+                self._send_json(200, detail)
+                return
             from src.analyze_visitor import build_ip_detail
             detail = build_ip_detail(ip, limit=limit, offset=offset)
         except Exception as exc:
@@ -1161,7 +1244,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-type", "text/html; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(f.read())
+                self.wfile.write(self._tracked_html(f.read()))
         except FileNotFoundError:
             logger.error(f"留言板静态页面不存在：{talk_html_path}")
             self.send_error(404, "Not Found")
@@ -1179,7 +1262,7 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
                 # 页面内嵌脚本（模型名等）改动频繁，避免浏览器拿旧副本。
                 self.send_header("Cache-Control", "no-cache, must-revalidate")
                 self.end_headers()
-                self.wfile.write(f.read())
+                self.wfile.write(self._tracked_html(f.read()))
         except FileNotFoundError:
             logger.error(f"AI 聊天页面不存在：{ai_chat_path}")
             self.send_error(404, "Not Found")
@@ -1265,13 +1348,13 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
             self.end_headers()
             error_html = """
             <html>
-            <head><title>500 服务器内部错误</title><link rel="stylesheet" href="/pages/_shared/site-theme.css?v=20260911-centered-navigation"></head>
+            <head><title>500 服务器内部错误</title><link rel="stylesheet" href="/_shared/site-theme.css?v=20260911-centered-navigation"></head>
             <body data-site-theme='garden' style='padding:40px'>
-<nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
+<nav class="page-controls" aria-label="页面快捷导航"><a href="/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
                 <h1>500 接口请求处理失败</h1>
                 <p>请检查服务是否正常运行</p>
 
-<script src="/pages/_shared/page-navigation.js?v=20260911-1" defer></script>
+<script src="/_shared/page-navigation.js?v=20260911-1" defer></script>
 </body>
             </html>
             """
@@ -1388,7 +1471,8 @@ class BeautifulDirectoryHandler(CGIHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-type", "text/html; charset=utf-8")
         self.end_headers()
-        self.wfile.write(page_html.encode('utf-8'))
+        if self.command != 'HEAD':
+            self.wfile.write(self._tracked_html(page_html.encode('utf-8')))
         return None
 
 # ===================== 服务器 =====================
@@ -1490,8 +1574,8 @@ def run_server():
     print("="*60)
     print(f"📌 本地访问: {scheme}://localhost:{Config.PORT}")
     print(f"📌 外网访问: {scheme}://{local_ip}:{Config.PORT}")
-    print(f"📌 留言板: {scheme}://localhost:{Config.PORT}/pages/talk/comment.html")
-    print(f"📌 AI 助手: {scheme}://localhost:{Config.PORT}/pages/talk/ai-chat.html")
+    print(f"📌 留言板: {scheme}://localhost:{Config.PORT}/talk/comment.html")
+    print(f"📌 AI 助手: {scheme}://localhost:{Config.PORT}/talk/ai-chat.html")
     print(f"📌 计数查询: {scheme}://localhost:{Config.PORT}/visit-count")
     if scheme == "https":
         print(f"📌 TLS 证书: {os.path.abspath(Config.CERT_FILE)}")

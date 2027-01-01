@@ -195,6 +195,60 @@ class VisitStatsEndpointTests(HttpFixture):
 
 
 class VisitDetailEndpointTests(HttpFixture):
+    def test_day_detail_permissions_and_dates(self):
+        url = '/api/visit-detail?day=2026-02-30'
+        for user, expected in [({}, 401), ({'username': 'guest'}, 403), ({'username': 'hyper'}, 400)]:
+            with patch.object(main, 'get_user_info_from_request', return_value=user):
+                self.assertEqual(self.get_json(url)[0], expected)
+
+    def test_day_detail_chronology_and_snapshot(self):
+        from src.storage import Store
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+                main, 'get_user_info_from_request', return_value={'username': 'hyper'}):
+            store = Store(Path(folder) / 'test.db')
+            for index, date in enumerate(['01', '03', '02', '03']):
+                store.append('visits', record('127.0.0.1', f'2026-10-{date} 00:00:00', f'/{index}'))
+            with patch.object(visitor, 'get_store', return_value=store):
+                url = '/api/visit-detail?day=2026-10-01&day=2026-10-03&limit=2'
+                status, first = self.get_json(url)
+                self.assertEqual(status, 200)
+                self.assertEqual(first['total'], 3)
+                self.assertEqual([r['region'] for r in first['records']], ['🏠 内网'] * 2)
+                with patch.object(visitor, 'region_label', return_value='🇨🇳 浙江省 · 杭州市') as lookup:
+                    for _ in range(2):
+                        store.append('visits', record('1.1.1.1', '2026-10-04 12:00:00'))
+                    rows = visitor.build_day_detail(['2026-10-04'])['records']
+                    self.assertEqual([r['region'] for r in rows], ['🇨🇳 浙江省 · 杭州市'] * 2)
+                    lookup.assert_called_once_with('1.1.1.1')
+                self.assertTrue(first['has_more'])
+                store.append('visits', record('127.0.0.1', '2026-10-03 23:59:59'))
+                _, last = self.get_json(url + f"&offset=2&snapshot={first['snapshot']}")
+                self.assertFalse(last['has_more'])
+                self.assertEqual([row['path'] for row in first['records'] + last['records']],
+                                 ['/3', '/1', '/0'])
+                self.assertEqual(visitor.build_day_detail(['2026-10-05'])['records'], [])
+
+    def test_date_summary_and_filtered_ip(self):
+        from src.storage import Store
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+                main, 'get_user_info_from_request', return_value={'username': 'hyper'}):
+            store = Store(Path(folder) / 'test.db')
+            for item in RECORDS:
+                store.append('visits', item)
+            with patch.object(visitor, 'get_store', return_value=store), patch.object(
+                    visitor, 'region_label', side_effect=REGION_MAP.get):
+                url = '/api/visit-detail?summary=1&limit=1&day=' + day(3).replace('-', '.') + '-'
+                status, result = self.get_json(url)
+                self.assertEqual(status, 200)
+                self.assertEqual(len(result['records']), 1)
+                self.assertEqual(result['stats']['totals']['records'], 12)
+                self.assertEqual(result['stats']['overseas'][0]['entries'][0][:2], ['4.4.4.4', 5])
+                _, detail = self.get_json(url + '&ip=1.1.1.1&snapshot=' + str(result['snapshot']))
+                self.assertEqual(detail['totals']['records'], 1)
+                _, selected = self.get_json('/api/visit-detail?summary=1&day=' + day(4) + '&day=' + day(2))
+                self.assertEqual(selected['stats']['domestic'][0]['visits'], 2)
+                self.assertEqual(selected['stats']['totals']['records'], 8)
+
     def test_detail_requires_login(self):
         with patch.object(main, 'get_user_info_from_request', return_value={}):
             status, payload = self.get_json('/api/visit-detail?ip=1.1.1.1')

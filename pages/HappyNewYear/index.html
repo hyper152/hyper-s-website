@@ -1,492 +1,223 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎆 新年快乐 · 流畅烟花秀</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background: #263b32;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            max-width: 1300px;
-            height: auto;
-            aspect-ratio: 16 / 9;
-            border-radius: 2.5rem 2.5rem 1.8rem 1.8rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0,0.8), 0 0 0 3px #cbd7bc, 0 0 20px #67824f;
-            background: radial-gradient(circle at 30% 40%, #263b32, #263b32);
-            cursor: pointer;
-            transition: box-shadow 0.2s;
-        }
-        canvas:hover {
-            box-shadow: 0 25px 50px rgba(0, 0, 0,0.9), 0 0 0 4px #cbd7bc, 0 0 35px #67824f;
-        }
-        .theme-panel {
-            margin-top: 25px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            background: rgba(38, 59, 50, 0.7);
-            backdrop-filter: blur(12px);
-            padding: 16px 30px;
-            border-radius: 70px;
-            border: 1px solid #67824f;
-            box-shadow: 0 10px 30px rgba(103, 130, 79, 0.3);
-        }
-        .greeting {
-            font-size: 2.2rem;
-            font-weight: 700;
-            letter-spacing: 4px;
-            background: linear-gradient(135deg, #cbd7bc, #67824f, #cbd7bc);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: 0 0 15px #67824f;
-        }
-        .launch-btn {
-            background: #cbd7bc;
-            border: none;
-            font-size: 1.3rem;
-            font-weight: 600;
-            padding: 12px 30px;
-            border-radius: 50px;
-            color: #263b32;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 7px 0 #43684b, 0 12px 25px rgba(203, 215, 188, 0.6);
-            transition: 0.08s linear;
-            cursor: pointer;
-        }
-        .launch-btn:active {
-            transform: translateY(7px);
-            box-shadow: 0 3px 0 #43684b, 0 12px 25px #cbd7bc;
-        }
-        .launch-btn i {
-            font-size: 1.7rem;
-        }
-        .home-btn {
-            background: linear-gradient(135deg, #67824f, #67824f);
-            border: none;
-            font-size: 1.3rem;
-            font-weight: 600;
-            padding: 12px 30px;
-            border-radius: 50px;
-            color: white;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 7px 0 #43684b, 0 12px 25px rgba(103, 130, 79, 0.6);
-            transition: 0.08s linear;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .home-btn:active {
-            transform: translateY(7px);
-            box-shadow: 0 3px 0 #43684b, 0 12px 25px rgba(103, 130, 79, 0.6);
-        }
-        .home-btn i {
-            font-size: 1.5rem;
-        }
-        .hint {
-            color: #edf1e7;
-            font-size: 1rem;
-            font-style: italic;
-        }
-        footer {
-            margin-top: 20px;
-            color: #67824f;
-            font-size: 0.9rem;
-        }
-        /* 性能提示 */
-        .perf-note {
-            color: #cbd7bc;
-            font-size: 0.8rem;
-            margin-top: 5px;
-            opacity: 0.8;
-        }
-        /* 按钮组 */
-        .button-group {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-    </style>
-<link rel="stylesheet" href="/pages/_shared/site-theme.css?v=os2">
-<meta name="theme-color" content="#c2b4ff">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0d2b">
+<title>跨年烟花 · hyper.</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff6de;text-align:center;font:16px system-ui,sans-serif;background:radial-gradient(ellipse at 50% 115%,#d96e79,#513473 40%,#18163f 72%,#080a21) fixed}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(16px,4vh,48px) 12px;gap:24px;pointer-events:none}
+nav{display:flex;gap:10px}
+a,button{pointer-events:auto;cursor:pointer;text-decoration:none;color:inherit;font:600 14px system-ui;padding:11px 17px;border:1px solid #fff4;border-radius:30px;background:#161433aa}
+a:hover,button:hover{border-color:#ffe5ac}
+section{text-shadow:0 2px 26px #190b43}
+small{letter-spacing:.32em;font:600 12px monospace;color:#ffdf9b}
+h1{font:italic 900 min(34vw,24vh,240px)/1 Arial,sans-serif;letter-spacing:-.085em;padding-right:.1em;margin:.06em 0 .12em;color:#fff2ce;text-shadow:0 .025em #ed9876,0 .05em #ab5474,0 .08em #49265c,0 0 60px #ffad623d}
+h2{font-size:clamp(19px,3vw,32px);letter-spacing:.22em;margin:20px 0 14px}
+output{display:block;font:700 clamp(26px,7vw,68px)/1.1 monospace;letter-spacing:.04em}
+p{font-size:13px;letter-spacing:.1em;color:#ffefdc;margin:12px 0 0}
+footer{display:flex;gap:10px;align-items:center}
+#launch{color:#291637;background:#ffdf95;border-color:#fff1c8;box-shadow:0 4px #b25c60;font-size:16px;padding:12px 24px}
+#launch:active{transform:translateY(3px);box-shadow:none}
+footer{justify-content:center;flex-wrap:wrap}
+#openBoard{background:#fff1ce;color:#41234e}
+.stream{width:100%;position:relative;flex:1 0 42px;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}
+.stream span{position:absolute;left:100%;white-space:nowrap;padding:5px 15px;font:600 16px/24px system-ui;color:#fff9ee;border-radius:25px;background:#15122f88;text-shadow:0 1px 4px #170e36}
+.stream b{color:#ffdf95;margin-right:10px}
+.stream span:nth-child(even) b{color:#99ecff}
+main{gap:10px}
+@media(max-height:720px){main{gap:5px;padding-block:10px}h1{font-size:min(32vw,18vh)}}
+@media(max-height:520px){#lower{display:none}h2{margin:6px 0}output{font-size:25px}}
+dialog{width:min(490px,94vw);max-height:88vh;max-height:88dvh;padding:22px;border:1px solid #ffe0a859;border-radius:24px;background:linear-gradient(150deg,#372455,#14152f);color:inherit;text-align:left;overscroll-behavior:contain}
+dialog::backdrop{background:#09081c99}
+dialog header,form div,article header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+dialog h2{letter-spacing:.04em;font-size:20px;margin:0}
+dialog button{padding:9px 14px}
+form{margin:16px 0}
+input,textarea{font:16px system-ui;width:100%;background:#100f2c99;color:white;border:1px solid #ffffff38;border-radius:12px;padding:12px;margin-bottom:8px}
+::placeholder{color:#bbb3d1}
+textarea{resize:vertical;display:block}
+form button{background:#ffda91;color:#291637;white-space:nowrap}
+button:disabled{opacity:.6}
+#feedback,article time{font-size:13px;color:#ddd1f4}
+article{border-top:1px solid #fff2;padding:14px 0;overflow-wrap:anywhere}
+article b{color:#ffdb9b}
+article time{flex:none}
+article p{white-space:pre-wrap;font-size:15px;letter-spacing:0;line-height:1.6;margin-top:6px}
+@media(max-width:480px){footer button,#launch{font-size:13px;padding:11px 10px}footer{gap:6px}}
+</style>
+<script src="/_shared/page-navigation.js" defer></script>
 </head>
-<body data-site-theme="garden" data-page-kind="celebration">
-<nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
-<nav class="site-navigation" aria-label="全站导航"><a class="site-brand" href="/pages/home/"><img src="/media/pages/home/avatar.webp" alt="" width="38" height="38"><span>hyper.</span></a><div class="site-nav-links"><a href="/pages/home/#categories">探索分类</a><a href="/pages/resume/index.html">个人简介</a><a href="/pages/talk/comment.html">留言板</a></div></nav>
-
-    <canvas id="newyearCanvas" width="1440" height="810"></canvas>
-
-    <div class="theme-panel">
-        <span class="greeting">✨ HAPPY NEW YEAR ✨</span>
-        <div class="button-group">
-            <button class="launch-btn" id="newyearBtn"><i>🎇</i> 新春万花</button>
-            <a href="../home" class="home-btn"><i class="fas fa-home"></i> 返回首页</a>
-        </div>
-        <span class="hint">点击画布 · 手动绽放祝福</span>
-    </div>
-    <footer>❤️ 愿新年烟花照亮每一个心愿 · 2026</footer>
-    <div class="perf-note">✨ 性能优化版 · 流畅体验</div>
-
-    <!-- Font Awesome 图标库 (用于首页图标) -->
-    <link rel="stylesheet" href="/pages/_shared/symbols.css?v=os1">
-
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<nav><a href="/home/" data-page-back>← 返回上一页</a><a href="/home/">⌂ 首页</a></nav>
+<div class="stream" id="upper" aria-hidden="true"></div>
+<section>
+<small>HYPER.　✦　NEW YEAR</small>
+<h1></h1>
+<h2></h2>
+<output aria-live="off"></output>
+<p>北京时间 · 轻点夜空，放一朵烟花</p>
+</section>
+<div class="stream" id="lower" aria-hidden="true"></div>
+<footer><button id="launch">✦ 放一场烟花</button><button id="auto"></button><button id="openBoard" aria-haspopup="dialog">跨年留言</button></footer>
+</main>
+<dialog id="board" aria-labelledby="boardTitle">
+    <header><h2 id="boardTitle">跨年留言板</h2><button id="closeBoard">关闭</button></header>
+    <form id="wish">
+        <input name="nickname" aria-label="游客昵称" placeholder="游客昵称（2 到 15 个字）" required minlength="2" maxlength="15">
+        <textarea name="content" aria-label="跨年祝福" rows="3" placeholder="给新的一年，留一句公开的祝福…" required maxlength="500"></textarea>
+        <div><span id="feedback" role="status"></span><button type="submit">送出祝福 ✦</button></div>
+    </form>
+    <header><strong id="total">大家的祝福</strong><button id="reload">刷新</button></header>
+    <div id="wishes"></div>
+</dialog>
+<script src="/HappyNewYear/board.js?v=stream2" defer></script>
 <script>
-        (function() {
-            const canvas = document.getElementById('newyearCanvas');
-            const ctx = canvas.getContext('2d');
-
-            // 适配显示
-            function resizeCanvas() {
-                const containerWidth = Math.min(window.innerWidth * 0.95, 1300);
-                const containerHeight = containerWidth * 9 / 16;
-                canvas.style.width = `${containerWidth}px`;
-                canvas.style.height = `${containerHeight}px`;
-            }
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-
-            // ---------- 物理参数 (优化版) ----------
-            const GRAVITY = 0.04;           // 稍小一点，粒子飘落更慢更美
-            const GROUND_Y = 740;       
-            const MIN_LAUNCH_X = 250;
-            const MAX_LAUNCH_X = 1190;
-
-            // 最大粒子数限制 (防止卡顿)
-            const MAX_PARTICLES = 800;       // 超过此数量时，会优先移除旧粒子
-
-            // 存储烟花实体
-            let fireworks = [];      
-            let particles = [];       
-
-            // 新年主题颜色 (精简但鲜艳)
-            const NEWYEAR_COLORS = [
-                '#FF3131', // 亮红
-                '#FFB347', // 橘金
-                '#FFD700', // 金色
-                '#FF69B4', // 粉红
-                '#BF94E4', // 浅紫
-                '#FF8C42', // 橙
-                '#DC143C', // 深红
-                '#FDFF95'  // 淡黄
-            ];
-
-            const rand = (min, max) => Math.random() * (max - min) + min;
-            const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-
-            // ----- 创建升空烟花 -----
-            function createFirework(x = null, customColor = null) {
-                const posX = x !== null ? x : rand(MIN_LAUNCH_X, MAX_LAUNCH_X);
-                const explodeY = rand(280, 620);  
-                const speed = 5.2 + (explodeY - 400) * 0.005;  // 速度更平稳
-                const color = customColor || NEWYEAR_COLORS[Math.floor(Math.random() * NEWYEAR_COLORS.length)];
-
-                return {
-                    x: posX,
-                    y: GROUND_Y,
-                    targetY: explodeY,
-                    speed: Math.min(6.8, Math.max(4.0, speed)),
-                    color: color,
-                    trail: [],
-                    size: rand(4.5, 6.5)
-                };
-            }
-
-            // ----- 爆炸：生成粒子 (数量减少但保持绚烂) -----
-            function explodeFirework(fw) {
-                const baseColor = fw.color;
-                const centerX = fw.x;
-                const centerY = fw.y;
-
-                // 核心粒子 45-70个 (比原来少30%)
-                const particleCount = randInt(45, 70);
-
-                for (let i = 0; i < particleCount; i++) {
-                    const angle = rand(0, Math.PI * 2);
-                    const speed = rand(2.5, 5.8);
-                    const vx = Math.cos(angle) * speed * rand(0.7, 1.3);
-                    const vy = Math.sin(angle) * speed * rand(0.6, 1.3) - 0.5; 
-
-                    // 颜色简化：主要使用基础色和金色
-                    let color = (Math.random() < 0.4) ? '#FFF9C4' : baseColor;
-
-                    const size = rand(2.5, 5.0) * (0.9 + Math.random() * 0.5);
-
-                    particles.push({
-                        x: centerX, y: centerY,
-                        vx: vx, vy: vy,
-                        color: color,
-                        size: size,
-                        life: 1.0,
-                        decay: rand(0.012, 0.022),  // 寿命稍短，更快消失避免堆积
-                        gravity: GRAVITY,
-                        alpha: 1.0
-                    });
-                }
-
-                // 闪光星屑减少到8-10个
-                for (let i = 0; i < randInt(8, 12); i++) {
-                    particles.push({
-                        x: centerX, y: centerY,
-                        vx: rand(-3.5, 3.5), vy: rand(-4, 2),
-                        color: '#FFFAE6',
-                        size: rand(3, 6),
-                        life: 0.9,
-                        decay: rand(0.018, 0.028),
-                        gravity: GRAVITY * 0.5,
-                        alpha: 1.0
-                    });
-                }
-
-                // 粒子数控制：如果超过MAX_PARTICLES，移除最早的一部分
-                if (particles.length > MAX_PARTICLES) {
-                    const excess = particles.length - MAX_PARTICLES;
-                    particles.splice(0, excess);  // 移除数组前面的（较早的粒子）
-                }
-            }
-
-            function launchFireworkAt(mouseX) {
-                let launchX = Math.min(MAX_LAUNCH_X, Math.max(MIN_LAUNCH_X, mouseX));
-                fireworks.push(createFirework(launchX));
-            }
-
-            // ----- 更新物理 (带性能优化) -----
-            function update() {
-                // 更新升空烟花
-                for (let i = fireworks.length - 1; i >= 0; i--) {
-                    const f = fireworks[i];
-
-                    // 尾迹 (减少记录点)
-                    f.trail.push({ x: f.x, y: f.y, size: f.size * 0.7 });
-                    if (f.trail.length > 4) f.trail.shift();  // 从5减到4
-
-                    f.y -= f.speed;
-                    f.x += rand(-0.25, 0.25); // 飘移幅度减小
-
-                    if (f.x < 60) f.x = 60;
-                    if (f.x > canvas.width - 60) f.x = canvas.width - 60;
-
-                    if (f.y <= f.targetY || f.y < 100) {
-                        explodeFirework(f);
-                        fireworks.splice(i, 1);
-                    }
-                }
-
-                // 更新爆炸粒子 (使用for循环，但加一个early break如果太多？不需要，已经控制了总数)
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
-
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += p.gravity;
-
-                    p.vx *= 0.985;  // 阻力稍大，让粒子更快静止消失
-                    p.vy *= 0.985;
-
-                    p.life -= p.decay;
-
-                    if (p.life <= 0.03 || p.y > canvas.height + 80 || p.x < -80 || p.x > canvas.width + 80) {
-                        particles.splice(i, 1);
-                    }
-                }
-            }
-
-            // ----- 绘制 (简化阴影效果，减少性能消耗) -----
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                // 夜空渐变
-                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-                grad.addColorStop(0, '#0c1320');
-                grad.addColorStop(0.7, '#1b1f35');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                // 星星 (数量减少到30颗)
-                for (let i = 0; i < 30; i++) {
-                    const sx = (i * 37) % canvas.width;
-                    const sy = (i * 29) % canvas.height;
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, 1.2, 0, 2 * Math.PI);
-                    ctx.fillStyle = `rgba(255, 240, 180, 0.6)`;
-                    ctx.fill();
-                }
-
-                // 地面剪影
-                ctx.fillStyle = '#2b344f';
-                ctx.fillRect(0, GROUND_Y-15, canvas.width, 80);
-
-                // 灯笼 (简化阴影)
-                ctx.shadowColor = '#ff7b24';
-                ctx.shadowBlur = 18;
-                ctx.beginPath();
-                ctx.arc(220, GROUND_Y-30, 26, 0, 2*Math.PI);
-                ctx.fillStyle = '#e63946';
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(1220, GROUND_Y-40, 30, 0, 2*Math.PI);
-                ctx.fillStyle = '#f4a261';
-                ctx.fill();
-
-                // 绘制升空烟花 (尾迹和弹头 - 降低阴影模糊)
-                for (const f of fireworks) {
-                    // 尾迹
-                    for (let j = 0; j < f.trail.length; j++) {
-                        const t = f.trail[j];
-                        const alpha = (j+1) * 0.15;
-                        ctx.beginPath();
-                        ctx.arc(t.x, t.y, t.size * 0.5, 0, 2*Math.PI);
-                        ctx.fillStyle = `rgba(255, 200, 100, ${alpha})`;
-                        ctx.fill();
-                    }
-                    // 弹头 (降低阴影模糊)
-                    ctx.shadowColor = f.color;
-                    ctx.shadowBlur = 15;  // 从22降到15
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.size * 1.2, 0, 2*Math.PI);
-                    ctx.fillStyle = f.color;
-                    ctx.fill();
-                    ctx.shadowBlur = 8;
-                    ctx.beginPath();
-                    ctx.arc(f.x-2, f.y-2, f.size*0.5, 0, 2*Math.PI);
-                    ctx.fillStyle = '#fffde7';
-                    ctx.fill();
-                }
-
-                // 绘制爆炸粒子 (降低阴影频率)
-                for (const p of particles) {
-                    ctx.globalAlpha = p.life * 0.8;
-                    ctx.shadowColor = p.color;
-                    ctx.shadowBlur = 10;  // 从18降到10
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size * (0.7 + p.life * 0.2), 0, 2*Math.PI);
-                    ctx.fillStyle = p.color;
-                    ctx.fill();
-
-                    // 内高光减少绘制次数 (随机绘制，进一步提升性能)
-                    if (p.size > 3.5 && Math.random() < 0.3) {  // 只对较大粒子随机画高光
-                        ctx.shadowBlur = 6;
-                        ctx.beginPath();
-                        ctx.arc(p.x-1, p.y-1, p.size * 0.2, 0, 2*Math.PI);
-                        ctx.fillStyle = '#fffff0';
-                        ctx.fill();
-                    }
-                }
-
-                ctx.shadowBlur = 0;
-                ctx.globalAlpha = 1.0;
-
-                // ------- 绘制新年文字 (阴影适当降低) -------
-                ctx.font = 'bold 64px "Segoe UI", "Poppins", "Microsoft YaHei", sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-
-                // 只保留两层阴影，减少一层
-                ctx.shadowColor = '#ffb703';
-                ctx.shadowBlur = 30;
-                ctx.fillStyle = 'rgba(255, 225, 120, 0.25)';
-                ctx.fillText('HAPPY NEW YEAR', canvas.width/2, 240);
-
-                ctx.shadowBlur = 25;
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = '#ffd966';
-                ctx.strokeText('HAPPY NEW YEAR', canvas.width/2, 240);
-
-                ctx.font = 'bold 42px "Segoe UI", "Poppins", sans-serif';
-                ctx.fillStyle = '#fff6d9';
-                ctx.shadowBlur = 20;
-                ctx.fillText('2026', canvas.width/2, 360);
-
-                // 减少围绕星星数量
-                ctx.shadowBlur = 8;
-                for (let s=0; s<6; s++) {  // 从12降到6
-                    let angle = s * 1.05 + Date.now() * 0.0015;
-                    let rx = canvas.width/2 + Math.cos(angle)*130;
-                    let ry = 230 + Math.sin(angle)*25;
-                    ctx.beginPath();
-                    ctx.arc(rx, ry, 3, 0, 2*Math.PI);
-                    ctx.fillStyle = '#fffaad';
-                    ctx.fill();
-                }
-
-                ctx.shadowBlur = 0;
-                ctx.shadowColor = 'transparent';
-            }
-
-            // ----- 动画循环 (使用requestAnimationFrame) -----
-            function animate() {
-                update();
-                draw();
-                requestAnimationFrame(animate);
-            }
-            animate();
-
-            // ----- 交互 -----
-            canvas.addEventListener('click', (e) => {
-                const rect = canvas.getBoundingClientRect();
-                const scaleX = canvas.width / rect.width;
-                const mouseX = (e.clientX - rect.left) * scaleX;
-                launchFireworkAt(mouseX);
-            });
-
-            canvas.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                const rect = canvas.getBoundingClientRect();
-                const touch = e.touches[0];
-                const scaleX = canvas.width / rect.width;
-                const touchX = (touch.clientX - rect.left) * scaleX;
-                launchFireworkAt(touchX);
-            }, { passive: false });
-
-            // 按钮: 新春万花 (减少同时发射数量)
-            document.getElementById('newyearBtn').addEventListener('click', () => {
-                // 改为8连发，间隔拉长
-                for (let i = 0; i < 8; i++) {
-                    setTimeout(() => {
-                        const randX = rand(320, 1120);
-                        launchFireworkAt(randX);
-                    }, i * 150);  // 间隔加长到150ms
-                }
-                // 补一个金色烟花
-                setTimeout(() => {
-                    fireworks.push(createFirework(rand(600, 850), '#FFD700'));
-                }, 200);
-            });
-
-            // 页面载入时放3发预热 (减少到3发)
-            window.addEventListener('load', () => {
-                setTimeout(() => {
-                    for (let i = 0; i < 3; i++) {
-                        setTimeout(() => {
-                            launchFireworkAt(rand(400, 1000));
-                        }, i * 250);
-                    }
-                }, 300);
-            });
-
-        })();
-    </script>
-
-<script src="/pages/_shared/page-navigation.js?v=20260911-1" defer></script>
+const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+const toggle = document.querySelector('#auto');
+let w, h, stars, skyline, particles = [], rockets = [];
+let automatic = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let frame = 0, previous = 0, next = 0;
+const random = Math.random;
+function resize(){
+    w = innerWidth;
+    h = innerHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 1.6);
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    stars = Array.from({length:130},()=>[random()*w,random()*h,random()*1.6]);
+    skyline = document.createElement('canvas');
+    skyline.width = w;
+    skyline.height = Math.ceil(h*.17);
+    const c = skyline.getContext('2d');
+    for(const color of ['#37204f','#13122f']){
+        for(let x=0;x<w;){
+            const width = 18+Math.floor(random()*34);
+            const top = Math.floor(random()*h*.09 + (color==='#13122f'?h*.055:0));
+            c.fillStyle = color;
+            c.fillRect(x,top,width,skyline.height);
+            c.fillRect(x+6,top-4,8,4);
+            c.fillStyle = '#ffcf8a99';
+            for(let i=x+4;i<x+width-3;i+=7)
+                for(let y=top+6;y<skyline.height;y+=9)
+                    if(random()<.24)c.fillRect(i,y,3,4);
+            x += width;
+        }
+    }
+    draw(0);
+}
+const colors = ['#ffabcb','#ffd57a','#7ceaff','#d9adff','#fff5c3'];
+function burst(x,y,color){
+    const count = w<600 ? 52 : 92;
+    const speed = Math.min(w*.42,h*.32,260);
+    for(let i=0;i<count;i++){
+        const angle = i/count*Math.PI*2;
+        const v = speed*(i%3 ? .8+random()*.3 : random()*.65);
+        particles.push({x,y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,
+            color:i%5?color:'#fff8da',life:1+random()*.65});
+    }
+    if(particles.length>950)particles.splice(0,particles.length-950);
+}
+function launch(x=random()*w,y=h*(.11+random()*.4),delay=0){
+    if(rockets.length>=24)return;
+    rockets.push({x,y,t:-delay,color:colors[Math.floor(random()*colors.length)]});
+    wake();
+}
+function show(){
+    for(let i=0;i<10;i++)launch(w*(.08+.84*random()),h*(.1+.42*random()),i*.18);
+}
+function draw(dt){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#fff6dc';
+    for(const [x,y,r] of stars)ctx.fillRect(x,y,r,r);
+    ctx.globalCompositeOperation='lighter';
+    rockets = rockets.filter(r=>{
+        r.t += dt;
+        if(r.t<0)return true;
+        if(r.t>=.75){burst(r.x,r.y,r.color);return false}
+        const y = r.y+(h-r.y)*(1-r.t/.75)**2;
+        ctx.fillStyle=r.color;
+        for(let i=0;i<12;i++){
+            ctx.globalAlpha=1-i/12;
+            ctx.fillRect(r.x,y+i*4,2,3);
+        }
+        return true;
+    });
+    const drag=Math.exp(-1.15*dt);
+    ctx.lineWidth=1.7;
+    particles = particles.filter(p=>{
+        p.life-=dt;
+        if(p.life<=0)return false;
+        ctx.globalAlpha=Math.min(1,p.life*1.7);
+        ctx.strokeStyle=p.color;
+        ctx.beginPath();
+        ctx.moveTo(p.x-p.vx*.052,p.y-p.vy*.052);
+        p.x+=p.vx*dt;
+        p.y+=p.vy*dt;
+        p.vx*=drag;
+        p.vy=p.vy*drag+92*dt;
+        ctx.lineTo(p.x,p.y);
+        ctx.stroke();
+        return true;
+    });
+    ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
+    ctx.drawImage(skyline,0,h-skyline.height);
+}
+function animate(now){
+    if(automatic && now>=next){
+        launch(w*(random()<.5?.06+random()*.26:.68+random()*.26));
+        next=now+850;
+    }
+    draw(Math.min(.05,(now-previous)/1000));
+    previous=now;
+    frame=0;
+    if(automatic || particles.length || rockets.length)wake();
+}
+function wake(){
+    if(!frame && !document.hidden)frame=requestAnimationFrame(animate);
+}
+function setAuto(on){
+    automatic=on;
+    toggle.textContent=on?'暂停自动烟花':'开启自动烟花';
+    if(on)wake();
+}
+toggle.onclick=()=>setAuto(!automatic);
+canvas.onclick=e=>launch(e.clientX,e.clientY);
+document.querySelector('#launch').onclick=show;
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(frame);frame=0}
+    else {tick();wake()}
+});
+const offset=8*3600000;
+let celebrating;
+function tick(){
+    const now=new Date(Date.now()+offset);
+    const party=now.getUTCMonth()===0 && now.getUTCDate()===1;
+    const year=now.getUTCFullYear()+(party?0:1);
+    if(party!==celebrating){
+        document.querySelector('h1').textContent=year;
+        document.querySelector('h2').textContent=party?'新年快乐！':'距离新年还有';
+        if(party && automatic)show();
+        celebrating=party;
+    }
+    const seconds=Math.ceil((Date.UTC(year,0,1)-now.getTime())/1000);
+    const days=Math.floor(seconds/86400);
+    const clock=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
+        .map(n=>String(n).padStart(2,'0')).join(':');
+    document.querySelector('output').textContent=party?'愿你岁岁欢喜':(days?days+'天 ':'')+clock;
+}
+resize();
+setAuto(automatic);
+tick();
+setInterval(tick,1000);
+</script>
 </body>
 </html>

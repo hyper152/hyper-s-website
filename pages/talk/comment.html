@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>留言板 | hyper的个人Vlog</title>
-    <link rel="stylesheet" href="/pages/_shared/symbols.css?v=os1">
+    <link rel="stylesheet" href="/_shared/symbols.css?v=os1">
     <style>
         :root {
             --primary: #67824f;
@@ -469,11 +469,11 @@
             .page-title h1 { font-size: 1.6rem; }
         }
     </style>
-<link rel="stylesheet" href="/pages/_shared/site-theme.css?v=os2">
+<link rel="stylesheet" href="/_shared/site-theme.css?v=os2">
 <meta name="theme-color" content="#c2b4ff">
 </head>
 <body data-site-theme="garden" data-page-kind="page">
-<nav class="page-controls" aria-label="页面快捷导航"><a href="/pages/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/pages/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
+<nav class="page-controls" aria-label="页面快捷导航"><a href="/home/" data-page-back><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回上一页</span></a><a href="/home/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>首页</span></a></nav>
     <div class="container">
         <div class="header-bar">
             <div class="logo-area">
@@ -487,10 +487,10 @@
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="dropdown-menu" id="dropdownMenu">
-                    <a href="/pages/login/index.html" class="dropdown-item" id="loginItem">
+                    <a href="/login/index.html" class="dropdown-item" id="loginItem">
                         <i class="fas fa-sign-in-alt"></i> 登录
                     </a>
-                    <a href="/pages/login/register.html" class="dropdown-item" id="registerItem">
+                    <a href="/login/register.html" class="dropdown-item" id="registerItem">
                         <i class="fas fa-user-plus"></i> 注册
                     </a>
                     <a href="javascript:void(0)" class="dropdown-item" id="logoutItem" style="display:none;">
@@ -501,7 +501,7 @@
         </div>
 
         <div class="breadcrumb">
-            <a href="/pages/home/"><i class="fas fa-home"></i> 首页</a>
+            <a href="/home/"><i class="fas fa-home"></i> 首页</a>
             <span>/</span>
             <span>留言板</span>
         </div>
@@ -512,7 +512,7 @@
         </div>
 
         <div class="action-buttons">
-            <a href="/pages/home/" class="action-btn secondary">
+            <a href="/home/" class="action-btn secondary">
                 <i class="fas fa-arrow-left"></i> 返回首页
             </a>
         </div>
@@ -538,7 +538,7 @@
                     </button>
                     <div class="login-tip" id="loginTip" style="background:linear-gradient(135deg,#edf1e7,#cbd7bc);color:#263b32;border-left:4px solid #cbd7bc;">
                         <i class="fas fa-info-circle"></i>
-                        <span>当前为游客模式，可以自定义昵称留言，建议<a href="/pages/login/index.html" style="color:var(--primary-dark);">登录</a>后使用</span>
+                        <span>当前为游客模式，可以自定义昵称留言，建议<a href="/login/index.html" style="color:var(--primary-dark);">登录</a>后使用</span>
                     </div>
                 </form>
             </div>
@@ -556,7 +556,7 @@
         </div>
     </div>
 
-<script src="/pages/login/auth.js"></script>
+<script src="/login/auth.js"></script>
 <script>
         // 全局状态
         let isLogin = false;
@@ -692,7 +692,7 @@
                     loginTip.style.background = 'linear-gradient(135deg,#fff3cd,#ffe69b)';
                     loginTip.style.color = '#856404';
                     loginTip.style.borderLeft = '4px solid #ff6b6b';
-                    loginTip.innerHTML = '<i class="fas fa-info-circle"></i><span>当前为游客模式，可以自定义昵称留言，建议<a href="/pages/login/index.html" style="color:var(--primary-dark);">登录</a>后使用</span>';
+                    loginTip.innerHTML = '<i class="fas fa-info-circle"></i><span>当前为游客模式，可以自定义昵称留言，建议<a href="/login/index.html" style="color:var(--primary-dark);">登录</a>后使用</span>';
                 }
                 if (userBtnText) userBtnText.textContent = '未登录';
                 if (loginItem) loginItem.style.display = 'flex';
@@ -871,6 +871,6 @@
         document.addEventListener('DOMContentLoaded', init);
     </script>
 
-<script src="/pages/_shared/page-navigation.js?v=20260911-1" defer></script>
+<script src="/_shared/page-navigation.js?v=20260911-1" defer></script>
 </body>
 </html>
