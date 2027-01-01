@@ -1,0 +1,245 @@
+/* Medieval Chronicles server page — Hyper OS editorial layout. */
+body.med-page {
+    --med-ink: #201939;
+    --med-muted: #635a72;
+    --med-line: #c2b6ce;
+    --med-purple: #594397;
+    --med-purple-dark: #46327c;
+    --med-lilac: #c2b4ff;
+    --med-tint: #e5deff;
+    --med-yellow: #ffe074;
+    --med-card: #fffcf4;
+    --med-green: #203b32;
+    margin: 0;
+    line-height: 1.7;
+    color: var(--med-ink);
+}
+.med-page * { box-sizing: border-box; }
+.med-page a { color: inherit; text-decoration: none; }
+
+.med-main { width: min(1120px, 90%); margin: auto; padding-bottom: 10px; }
+
+.med-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 26px 0; border-bottom: 1px solid var(--med-line); font-size: 12px;
+}
+.med-nav > a:first-child { font-size: 21px; font-weight: 750; letter-spacing: -.6px; color: var(--med-ink); }
+.med-nav > a:first-child span { font-size: 10px; letter-spacing: 1.5px; color: var(--med-purple); font-weight: 700; margin-left: 10px; }
+.med-nav > a:last-child { color: var(--med-muted); }
+.med-nav > a:last-child:hover { color: var(--med-purple); }
+
+.med-kicker {
+    display: inline-block;
+    font: 700 11px/1.5 Consolas, "Microsoft YaHei", monospace;
+    letter-spacing: 2.2px; color: var(--med-purple);
+}
+
+.med-hero {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 44px;
+    padding: 62px 0 44px;
+}
+.med-hero h1 {
+    font-family: Georgia, "Times New Roman", "Noto Serif SC", SimSun, serif !important;
+    font-size: clamp(52px, 7.2vw, 94px); font-weight: 400; line-height: 1.03;
+    letter-spacing: -3px; margin: 22px 0 24px; color: var(--med-ink) !important;
+}
+.med-hero h1 em { font-style: normal; color: var(--med-purple); }
+.med-lede { font-size: 14px; line-height: 1.95; color: var(--med-muted); max-width: 600px; margin: 0; text-wrap: pretty; }
+.med-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.med-meta span {
+    font: 700 10px/1.5 Consolas, "Microsoft YaHei", monospace; letter-spacing: .4px;
+    padding: 4px 9px; border: 1.5px solid var(--med-ink); background: var(--med-card);
+}
+.med-meta span:first-child { background: var(--med-yellow); }
+
+.med-seal {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    min-width: 168px; padding-bottom: 4px; text-align: right; flex-shrink: 0;
+}
+.med-seal img {
+    width: 56px; height: 56px; border: 2px solid var(--med-ink); box-shadow: 3px 3px var(--med-ink);
+    background: #fff; margin-bottom: 8px;
+}
+.med-seal strong {
+    font: 400 78px/1 Georgia, "Times New Roman", serif; letter-spacing: -4px; color: var(--med-ink);
+}
+.med-seal span { font: 600 11px/1.6 Consolas, "Microsoft YaHei", monospace; color: var(--med-muted); letter-spacing: .4px; }
+.med-seal span:last-child { border-top: 1px solid var(--med-line); padding-top: 8px; margin-top: 4px; }
+
+/* Join panels */
+.med-join {
+    display: grid; grid-template-columns: 1.06fr .94fr; gap: 22px;
+    margin: 6px 0 66px;
+}
+.med-panel {
+    border: 2px solid var(--med-ink); box-shadow: 4px 4px var(--med-ink);
+    background: var(--med-card); padding: 26px 28px; min-width: 0;
+}
+.med-panel h2 { font-size: 22px; font-weight: 750; margin: 6px 0 16px; color: var(--med-ink) !important; }
+.med-addr-row { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+.med-addr-row code {
+    flex: 1; min-width: 210px; display: flex; align-items: center;
+    padding: 13px 16px; font: 700 clamp(20px, 2.5vw, 27px)/1.25 Consolas, "Courier New", monospace;
+    letter-spacing: .4px; color: var(--med-ink); background: var(--med-yellow);
+    border: 2px solid var(--med-ink); box-shadow: 2px 2px var(--med-ink);
+    word-break: break-all;
+}
+.med-copy {
+    font: 700 13px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; padding: 0 18px; min-height: 46px;
+    background: var(--med-purple); color: #fff; border: 2px solid var(--med-ink);
+    box-shadow: 2px 2px var(--med-ink); cursor: pointer; transition: background .15s, transform .15s, box-shadow .15s;
+}
+.med-copy:hover { background: var(--med-purple-dark); }
+.med-copy:active { transform: translate(2px, 2px); box-shadow: none; }
+.med-copy.done { background: var(--med-yellow); color: var(--med-ink); }
+.med-hint { font-size: 12px; line-height: 1.8; color: var(--med-muted); margin: 12px 0 0; }
+
+.med-specs {
+    list-style: none; margin: 18px 0 0; padding: 15px 0 0;
+    border-top: 1px dashed var(--med-line);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 12px;
+}
+.med-specs li { display: flex; justify-content: space-between; gap: 10px; min-width: 0; }
+.med-specs span { color: var(--med-muted); flex-shrink: 0; }
+.med-specs strong { color: var(--med-ink); font-weight: 650; text-align: right; }
+
+.med-file {
+    font: 700 13px/1.7 Consolas, "Microsoft YaHei", monospace; word-break: break-all;
+    margin: 0 0 4px; color: var(--med-ink);
+}
+.med-download {
+    display: inline-flex; align-items: center; gap: 10px; margin: 16px 0 16px;
+    padding: 11px 20px; background: var(--med-purple); color: #fff !important;
+    border: 2px solid var(--med-ink); box-shadow: 3px 3px var(--med-ink);
+    font-size: 14px; font-weight: 750; transition: transform .15s, box-shadow .15s, background .15s;
+}
+.med-download span { font-family: Consolas, monospace; font-size: 17px; line-height: 1; }
+.med-download:hover { background: var(--med-purple-dark); transform: translate(-1px, -1px); box-shadow: 4px 4px var(--med-ink); }
+.med-download:active { transform: translate(2px, 2px); box-shadow: none; }
+.med-note {
+    font-size: 12px; line-height: 1.85; color: var(--med-muted); margin: 0;
+    padding-top: 13px; border-top: 1px dashed var(--med-line);
+}
+.med-note strong { color: var(--med-ink); }
+.med-hash { display: block; margin-top: 6px; font: 600 10.5px/1.6 Consolas, monospace; letter-spacing: .2px; color: #7b7190; }
+
+/* Section heads */
+.med-section { margin-top: 62px; }
+.med-section-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--med-line); margin-bottom: 26px;
+}
+.med-section-head h2 {
+    font-family: Georgia, "Times New Roman", "Noto Serif SC", SimSun, serif !important;
+    font-size: clamp(26px, 3vw, 32px); font-weight: 400; letter-spacing: -.5px;
+    margin: 8px 0 0; color: var(--med-ink) !important;
+}
+.med-side-note { font-size: 11px; line-height: 1.8; color: var(--med-muted); text-align: right; max-width: 300px; }
+
+/* Spawn village */
+.med-spawn-grid {
+    display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 36px; align-items: start;
+}
+.med-map {
+    margin: 0; border: 2px solid var(--med-ink); box-shadow: 4px 4px var(--med-ink);
+    background: var(--med-green);
+}
+.med-map img { display: block; width: 100%; height: auto; image-rendering: pixelated; border-bottom: 2px solid var(--med-ink); }
+.med-map figcaption {
+    display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px;
+    font: 700 10px/1.5 Consolas, monospace; letter-spacing: 1.2px; color: #dfe7d3;
+}
+.med-spawn-copy > p { font-size: 13px; line-height: 1.95; color: var(--med-muted); margin: 0 0 12px; }
+.med-spawn-copy > p:first-child { font-size: 14px; color: var(--med-ink); }
+.med-spawn-copy strong { color: var(--med-ink); }
+.med-npc { display: grid; gap: 10px; margin: 18px 0; }
+.med-npc article {
+    border: 1.5px solid var(--med-ink); background: #fff; box-shadow: 2px 2px var(--med-ink);
+    padding: 12px 15px;
+}
+.med-npc h3 { font-size: 14px; font-weight: 750; margin: 0 0 4px; color: var(--med-ink) !important; }
+.med-npc h3 small { font: 700 10px Consolas, monospace; color: var(--med-purple); margin-left: 4px; }
+.med-npc p { font-size: 12px; line-height: 1.8; color: var(--med-muted); margin: 0; }
+.med-tip {
+    font-size: 12px; line-height: 1.85; color: var(--med-muted); background: var(--med-tint);
+    border-left: 3px solid var(--med-purple); padding: 11px 14px; margin: 16px 0 0;
+}
+
+/* Feature cards */
+.med-features-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.med-feature {
+    border: 2px solid var(--med-ink); background: var(--med-card); box-shadow: 4px 4px var(--med-ink);
+    padding: 22px 24px; min-width: 0;
+}
+.med-num { font: 700 11px/1.5 Consolas, monospace; letter-spacing: 2px; color: var(--med-purple); }
+.med-feature h3 { font-size: 19px; font-weight: 750; margin: 8px 0 10px; color: var(--med-ink) !important; }
+.med-feature p { font-size: 13px; line-height: 1.9; color: var(--med-muted); margin: 0; }
+
+/* Controls list */
+.med-ops-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px;
+    margin: 0; border-top: 1px solid var(--med-line);
+}
+.med-op {
+    display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--med-line); font-size: 12.5px; line-height: 1.85;
+}
+.med-op dt { font-weight: 750; color: var(--med-ink); }
+.med-op dd { margin: 0; color: var(--med-muted); }
+
+/* FAQ */
+.med-faq { display: grid; gap: 10px; }
+.med-faq details {
+    border: 1.5px solid var(--med-ink); background: var(--med-card); box-shadow: 2px 2px var(--med-ink);
+}
+.med-faq summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    cursor: pointer; padding: 12px 16px; font-size: 13px; font-weight: 700; color: var(--med-ink);
+    list-style: none;
+}
+.med-faq summary::-webkit-details-marker { display: none; }
+.med-faq summary::after { content: "+"; font: 700 18px/1 Consolas, monospace; color: var(--med-purple); flex-shrink: 0; }
+.med-faq details[open] summary::after { content: "−"; }
+.med-faq details p {
+    margin: 0; padding: 12px 16px 14px; border-top: 1px dashed var(--med-line);
+    font-size: 12.5px; line-height: 1.9; color: var(--med-muted);
+}
+
+.med-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    margin-top: 54px; padding: 22px 0 30px; border-top: 1px solid var(--med-line);
+    font-size: 11px; color: var(--med-muted);
+}
+.med-footer a { color: var(--med-purple); }
+.med-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+    .med-join { grid-template-columns: 1fr; }
+    .med-spawn-grid { grid-template-columns: 1fr; }
+    .med-map { max-width: 420px; }
+    .med-side-note { display: none; }
+}
+@media (max-width: 680px) {
+    .med-main { width: calc(100% - 32px); }
+    .med-nav { padding: 18px 0; }
+    .med-nav > a:first-child span { display: none; }
+    .med-hero { flex-direction: column; align-items: flex-start; gap: 22px; padding: 36px 0 28px; }
+    .med-hero h1 { font-size: clamp(46px, 13vw, 62px); letter-spacing: -2px; margin: 16px 0 18px; }
+    .med-seal { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px 12px; text-align: left; min-width: 0; }
+    .med-seal img { width: 42px; height: 42px; margin: 0; }
+    .med-seal strong { font-size: 46px; letter-spacing: -2px; }
+    .med-seal span:last-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .med-panel { padding: 20px 18px; }
+    .med-addr-row code { flex: 1 1 100%; min-width: 0; }
+    .med-copy { flex: 1 1 100%; min-height: 42px; }
+    .med-specs { grid-template-columns: 1fr; }
+    .med-section { margin-top: 46px; }
+    .med-section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .med-features-grid { grid-template-columns: 1fr; }
+    .med-ops-list { grid-template-columns: 1fr; }
+    .med-op { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+    .med-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .med-copy, .med-download { transition: none; }
+}

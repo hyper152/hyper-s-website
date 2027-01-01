@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+        name="description"
+        content="Medieval Chronicles —— Minecraft 1.20.1 Forge 中世纪整合服。服务器 game.hyper.zj.cn，整合包 1.2.0 下载，匠魂锻造、暮色探险、中世纪村庄与道路。"
+    />
+    <title>Medieval Chronicles · 我的世界中世纪整合服 | hyper</title>
+    <link rel="stylesheet" href="/_shared/site-theme.css?v=os2" />
+    <link rel="stylesheet" href="/games/medieval/medieval.css?v=20270101" />
+    <script src="/games/medieval/medieval.js?v=20270101" defer></script>
+    <meta name="theme-color" content="#c2b4ff" />
+    <script defer src="/_shared/page-navigation.js?v=os1"></script>
+</head>
+<body data-site-theme="garden" data-page-kind="page" class="med-page">
+    <nav class="page-controls" aria-label="页面快捷导航">
+        <a href="/games/" data-page-back>← 返回上一页</a><a href="/home/">⌂ 首页</a>
+    </nav>
+    <main class="med-main">
+        <nav class="med-nav">
+            <a href="/home/">hyper<span> / GAME JOURNAL</span></a>
+            <a href="/games/">全部游戏记录 ↗</a>
+        </nav>
+
+        <header class="med-hero">
+            <div>
+                <span class="med-kicker">MINECRAFT / MEDIEVAL CHRONICLES</span>
+                <h1>Medieval<br /><em>Chronicles.</em></h1>
+                <p class="med-lede">
+                    匠魂锻造、暮色探险、中世纪村庄与田园生活。<br />一座 1.20.1 Forge
+                    整合服，从一座设防村庄开始。
+                </p>
+                <div class="med-meta">
+                    <span>2027.01.01 起 · 长期开放</span><span>1.20.1 · Forge 47.4.10</span
+                    ><span>整合包 1.2.0</span>
+                </div>
+            </div>
+            <div class="med-seal" aria-label="服务器概况">
+                <img
+                    src="/media/pages/games/medieval/server-icon.png"
+                    width="56"
+                    height="56"
+                    alt="服务器图标"
+                />
+                <strong>1.2.0</strong>
+                <span>68 个模组 · Java 17</span>
+                <span>正版验证 · 20 人上限</span>
+            </div>
+        </header>
+
+        <section class="med-join" aria-label="加入服务器">
+            <div class="med-panel">
+                <span class="med-kicker">SERVER ADDRESS</span>
+                <h2>服务器地址</h2>
+                <div class="med-addr-row">
+                    <code id="serverAddress">game.hyper.zj.cn</code>
+                    <button class="med-copy" id="copyAddress" type="button">复制地址</button>
+                </div>
+                <p class="med-hint" id="copyState" role="status" aria-live="polite">
+                    直接填写域名即可，端口 25565（SRV 已配置）。
+                </p>
+                <ul class="med-specs">
+                    <li><span>版本</span><strong>1.20.1 · Forge 47.4.10</strong></li>
+                    <li><span>人数</span><strong>20 人上限</strong></li>
+                    <li><span>验证</span><strong>正版账号</strong></li>
+                    <li><span>规则</span><strong>简单难度 · 无白名单</strong></li>
+                </ul>
+            </div>
+            <div class="med-panel">
+                <span class="med-kicker">MODPACK / 1.2.0</span>
+                <h2>下载整合包</h2>
+                <p class="med-file">Medieval Chronicles-1.2.0-PCL.zip</p>
+                <p class="med-hint">142.7 MB · 68 个模组 · 建议分配 6 GB 内存</p>
+                <a
+                    class="med-download"
+                    href="/media/pages/games/medieval/Medieval%20Chronicles-1.2.0-PCL.zip"
+                    download="Medieval Chronicles-1.2.0-PCL.zip"
+                    >下载整合包 <span aria-hidden="true">↓</span></a
+                >
+                <p class="med-note">
+                    把 ZIP 拖进 PCL 窗口导入独立版本，联网安装基础游戏与 Forge。已装过 1.1.0
+                    或更早版本的，直接换用 <strong>1.2.0</strong> 包；旧地图与旧坐标已失效，Xaero
+                    地图里的旧图请在「地图选择」里删除。
+                    <span class="med-hash" title="995d6d5c5530e21b86c1d27621663f523cec03ff0f423f55f1a0cd7076cec8c3"
+                        >SHA-256 995d6d5c…6cec8c3</span
+                    >
+                </p>
+            </div>
+        </section>
+
+        <section class="med-section" id="spawn">
+            <div class="med-section-head">
+                <div>
+                    <span class="med-kicker">SPAWN VILLAGE / -434, 90, 664</span>
+                    <h2>出生在设防村庄</h2>
+                </div>
+                <span class="med-side-note">世界俯视图 · 北口与东口各有一条 RoadWeaver 道路</span>
+            </div>
+            <div class="med-spawn-grid">
+                <figure class="med-map">
+                    <img
+                        src="/media/pages/games/medieval/spawn-village.png"
+                        width="560"
+                        height="560"
+                        alt="出生村庄俯视图：设防村庄的房屋、农田与通往北侧、东侧的道路"
+                        decoding="async"
+                    />
+                    <figcaption><span>SPAWN VILLAGE</span><span>-434, 90, 664</span></figcaption>
+                </figure>
+                <div class="med-spawn-copy">
+                    <p>
+                        出生点在大型设防村庄中心，脚下是村里石板路，周围有围墙、房屋和农田。别对村民和骑士动手，骑士会还击。
+                    </p>
+                    <div class="med-npc">
+                        <article>
+                            <h3>育英骑士 <small>×3</small></h3>
+                            <p>史诗骑士全套铠甲，持铁剑和盾，在村里巡逻并攻击靠近的怪物。</p>
+                        </article>
+                        <article>
+                            <h3>商旅 · 伊文</h3>
+                            <p>
+                                收购小麦：22 个换 1 绿宝石。出售面包（1 绿宝石 5 个）、火把（1 换 16）、鞍（3）、指南针（4）。
+                            </p>
+                        </article>
+                        <article>
+                            <h3>军需商 · 罗兰</h3>
+                            <p>
+                                收购煤炭：18 个换 1 绿宝石。出售盾牌（3）、铁镐（5）、箭（2 换 16）、铁剑（6）。
+                            </p>
+                        </article>
+                    </div>
+                    <p class="med-tip">
+                        开局没铁没装备？先卖小麦、煤炭换绿宝石，再找军需商买铁剑、铁镐和盾。走到其他村庄附近时，也会自动出现一名育英骑士和一名商旅，每个村庄一组。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="med-section" id="features">
+            <div class="med-section-head">
+                <div>
+                    <span class="med-kicker">WHAT TO DO</span>
+                    <h2>从村庄出发的四条线</h2>
+                </div>
+                <span class="med-side-note">主世界、下界、末地和暮色森林都可正常前往</span>
+            </div>
+            <div class="med-features-grid">
+                <article class="med-feature">
+                    <span class="med-num">01 / TINKERS</span>
+                    <h3>匠魂锻造</h3>
+                    <p>
+                        用 JEI 搜「材料与你」查匠魂手册相关条目，做模具、部件制造台和工匠站，先用木、石练手。沿河收集沙子、砂砾和黏土，烧成焦黑砖造焦黑熔化炉，再发展冶炼炉，就能熔炼合金、做高级工具和武器。
+                    </p>
+                </article>
+                <article class="med-feature">
+                    <span class="med-num">02 / TWILIGHT</span>
+                    <h3>暮色森林</h3>
+                    <p>
+                        在露天草地挖 2×2、一格深的水池，四格都填成水源，沿池边种满花草，丢一颗钻石，退开等闪电。先打娜迦和巫妖，再分沼泽、黑森林、雪地三线推进；区域受保护时按 L 看暮色进度。
+                    </p>
+                </article>
+                <article class="med-feature">
+                    <span class="med-num">03 / ROADS</span>
+                    <h3>道路与自助传送</h3>
+                    <p>
+                        RoadWeaver 会在村庄、设防村庄、城堡之间自动铺路、架桥并放置路牌，路牌写着到下一处的方向和距离。所有玩家都能用
+                        /tp X Y Z 或 /tp 玩家名 自助传送；发现传送石碑后各自激活一次，就能互相传送。
+                    </p>
+                </article>
+                <article class="med-feature">
+                    <span class="med-num">04 / HOMESTEAD</span>
+                    <h3>建筑与生活</h3>
+                    <p>
+                        用 Macaw 的屋顶、门窗、桥梁、家具扩建村镇，沿海可以造 Small Ships 帆船跑海路。农夫乐事的砧板、厨锅做饭，精制背包升级容量，Lootr 战利品箱每个人都能各自开一次。
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="med-section" id="controls">
+            <div class="med-section-head">
+                <div>
+                    <span class="med-kicker">CONTROLS &amp; TIPS</span>
+                    <h2>常用操作</h2>
+                </div>
+                <span class="med-side-note">按键都可在「按键设置」里搜索模组名调整</span>
+            </div>
+            <dl class="med-ops-list">
+                <div class="med-op">
+                    <dt>连锁挖矿</dt>
+                    <dd>按住 Esc 下方的反引号键挖掘，一次最多 64 块，消耗饥饿值；加按 Shift 滚动滚轮换形状，拆家时松开。</dd>
+                </div>
+                <div class="med-op">
+                    <dt>查配方</dt>
+                    <dd>JEI 搜索框输入物品名，悬停按 R 查做法、U 查用途；@tconstruct、@twilightforest、@magistuarmory 按模组筛选。</dd>
+                </div>
+                <div class="med-op">
+                    <dt>地图</dt>
+                    <dd>Xaero 小地图和世界地图，在按键设置里搜索 Xaero 可改键；小地图上可创建路径点发给队友，旧存档地图不要关联。</dd>
+                </div>
+                <div class="med-op">
+                    <dt>自助传送</dt>
+                    <dd>/tp X Y Z 传送到指定坐标，/tp 玩家名 传送到玩家身边；只能传送自己，/teleport 保持原版权限。</dd>
+                </div>
+                <div class="med-op">
+                    <dt>死亡与尸体</dt>
+                    <dd>阵亡后物品留在尸体上，按死亡标记或地图标记回去捡。</dd>
+                </div>
+                <div class="med-op">
+                    <dt>帧率偏低</dt>
+                    <dd>在视频设置里关掉 BSL 光影或降低渲染距离；手持火把有动态光源，但防刷怪还是要插火把。</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="med-section" id="faq">
+            <div class="med-section-head">
+                <div>
+                    <span class="med-kicker">FAQ</span>
+                    <h2>常见问题</h2>
+                </div>
+            </div>
+            <div class="med-faq">
+                <details>
+                    <summary>进服提示模组不兼容</summary>
+                    <p>确认用的是 1.2.0 的 PCL 包，且没有自己增删模组；两端都必须装 RoadWeaver。</p>
+                </details>
+                <details>
+                    <summary>找不到骑士或商人</summary>
+                    <p>先在出生村中心等几秒；其他村庄需要你走近才会生成。</p>
+                </details>
+                <details>
+                    <summary>地图上右键传送被拦</summary>
+                    <p>当前看的是旧世界地图。按「地图选择」删掉旧图，或关游戏后删除实例目录下的 xaero 文件夹；不要用 Connect 把旧图连到新图。</p>
+                </details>
+                <details>
+                    <summary>卡在地形或掉出世界</summary>
+                    <p>用 /tp 回到出生点附近，或找队友帮忙。</p>
+                </details>
+                <details>
+                    <summary>想反馈问题</summary>
+                    <p>把游戏日志（实例目录 logs/latest.log）和截图发给服主。</p>
+                </details>
+            </div>
+        </section>
+
+        <footer class="med-footer">
+            <a href="/games/">继续翻阅游戏记录 ↗</a>
+            <span>© 2026 hyper</span>
+        </footer>
+    </main>
+</body>
+</html>

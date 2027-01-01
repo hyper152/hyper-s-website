@@ -1,6 +1,6 @@
 # 媒体文件路径清单
 
-共 938 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
+共 942 个文件，按目录分组。路径相对于项目根目录；网站访问路径在前面加 `/`。
 
 ## `media/pages/_shared/`（1 个）
 
@@ -66,9 +66,16 @@
 - `media/pages/games/mc/2026.2.20.webp`
 - `media/pages/games/mc/2026.2.24.webp`
 
-## `media/pages/games/thumbs/`（2 个）
+## `media/pages/games/medieval/`（3 个）
+
+- `media/pages/games/medieval/Medieval Chronicles-1.2.0-PCL.zip`
+- `media/pages/games/medieval/server-icon.png`
+- `media/pages/games/medieval/spawn-village.png`
+
+## `media/pages/games/thumbs/`（3 个）
 
 - `media/pages/games/thumbs/428a086584.webp`
+- `media/pages/games/thumbs/a9eab04c76.webp`
 - `media/pages/games/thumbs/ea7fc9d653.webp`
 
 ## `media/pages/home/`（4 个）
